@@ -16,7 +16,7 @@ function minifyCSS(css) {
   return css
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/\s+/g, ' ')
-    .replace(/\s*([{}:;,>+~])\s*/g, '$1')
+    .replace(/\s*([{}:;,>])\s*/g, '$1') // keep spaces around + and - for calc()
     .replace(/;}/g, '}')
     .trim();
 }
@@ -68,15 +68,17 @@ function minifyJS(js) {
   return out.split('\n').map((l) => l.trim()).filter(Boolean).join('\n');
 }
 
-const headLinks = (src.match(/<link\b[^>]*>/g) || []).join('');
-const css = src.match(/<style>([\s\S]*?)<\/style>/)[1];
+const head = minifyHTMLBody(src.match(/<head>([\s\S]*?)<style>/)[1]);
+const css = src.match(/<style>([\s\S]*?)<\/style>/)[1]
+  .replace(/url\((fonts\/[\w-]+\.woff2)\)/g, (_, file) =>
+    `url(data:font/woff2;base64,${fs.readFileSync(path.join(root, 'src', file)).toString('base64')})`);
 const body = src.match(/<body>([\s\S]*?)<script>/)[1];
 const js = src.match(/<script>([\s\S]*?)<\/script>/)[1];
 
 const minJS = minifyJS(js);
 new Function(minJS);
 
-const built = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Token Burn</title>${headLinks}<style>${minifyCSS(css)}</style></head><body>${minifyHTMLBody(body)}<script>${minJS}</script></body></html>`;
+const built = `<!DOCTYPE html><html lang="en"><head>${head}<style>${minifyCSS(css)}</style></head><body>${minifyHTMLBody(body)}<script>${minJS}</script></body></html>`;
 
 fs.mkdirSync(outDir, { recursive: true });
 fs.writeFileSync(outPath, built, 'utf8');
