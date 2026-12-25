@@ -1,61 +1,66 @@
 # Token Burn
 
-**AI Subscription Tier Match-3 & Billing Simulator — zero dependencies, single static HTML file, 60–120fps Canvas & Web Audio synth.**
+A match-3 about setting money on fire. Burn AI tokens, stack subscription tiers, and explain the invoice to your CFO.
 
-**[Play Live on GitHub Pages](https://highestop.github.io/token-burn/)**
+**[Play it](https://highestop.github.io/token-burn/)**
 
-![Token Burn main gameplay](docs/assets/gameplay.png)
+![Token Burn during a chain reaction](docs/assets/gameplay.png)
 
-## Highlights
+## What happens when you play
 
-- **Pure Static & Ultra-Light**: Single self-contained `site/index.html` (~23 KB gzipped) with zero external images, audio files, or runtime frameworks.
-- **7 AI Hardware Chips**: High-contrast anodized silicon chips rendered procedurally to HiDPI offscreen sprites (`Grok`, `Anthropic`, `Hugging Face`, `NVIDIA`, `DeepSeek`, `Gemini`, `OpenAI`).
-- **Subscription Tier Combos**: Match 4, L/T, 5, or 6+ chips to forge `PLUS`, `PRO`, `ULTRA`, and `MAX` tier modules with chained explosions and synthesized Web Audio effects.
-- **Monthly API Invoice Share**: Generate a high-DPI PNG billing receipt (or plain-text summary) of your run with itemized tier usage, liquidation share bar, and investor verdict stamp.
+- **The wall burns.** An LLM streams text across the whole background. Every match sets it on fire, and your cursor is a lighter.
+- **Tokens turn to ash.** Seven provider tokens burn away from the inside. Blasts shove the ones left standing.
+- **Penny watches.** Your CFO is a piggy bank on a video call. The hotter it gets, the worse the call goes.
+- **The till keeps printing.** Every match, plan and acquisition lands on the receipt.
+- **Each plan burns a different colour.** Tier up and the flame changes with it.
 
-## Subscription Tiers & Effects
+## Subscription tiers
 
-| Match Pattern | Tier | Price Tag | Effect |
-| --- | --- | --- | --- |
-| 4 in a row | `PLUS` | `$20` | 3 × 3 rate-limit burst with thermal shockwave |
-| L / T match | `PRO` | `$200` | Full row and column deep-research laser scan |
-| 5 in a row | `ULTRA` | `∞` | Swap with any AI chip to liquidate every chip of that provider (or swap two `ULTRA` cards for a full-board `AGI MONOPOLY`) |
-| 6+ in a row | `MAX` | `GPU` | 3-row × 3-column data-center meltdown cross blast |
+| Match | Tier | Effect |
+| --- | --- | --- |
+| 4 in a row | `PLUS` | Burns a 3 × 3 area |
+| L or T | `PRO` | Burns the full row and column |
+| 5 in a row | `ULTRA` | Swap it with a token to buy out that provider. Swap two together to clear the board |
+| 6 or more in a row | `MAX` | Burns 3 rows and 3 columns |
 
-### Tier Chips on Board (`PLUS` · `PRO` · `ULTRA` · `MAX`)
+![The four tier tokens on the board](docs/assets/tiers.png)
 
-![Subscription tier chips on board](docs/assets/tiers.png)
+![A MAX meltdown](docs/assets/detonation.png)
 
-### Chain Detonation Spectacle
+## Share the invoice
 
-![Chain detonation spectacle](docs/assets/detonation.png)
+Press `S` to turn your run into a scorched receipt. Download it, copy the image, or copy it as text.
 
-## Monthly API Invoice Share
-
-Press **`S`** or click **`Share Invoice`** anytime (or when you hit `HTTP 429 · Rate Limited`) to export a shareable billing receipt card as a PNG image, copy it to your clipboard, or copy a text receipt.
-
-![Monthly API Invoice share modal](docs/assets/invoice.png)
+<img src="docs/assets/invoice.png" alt="Invoice for a finished run" width="360">
 
 ## Controls
 
-- **Mouse / Touch**: Click two adjacent chips or drag directly in any cardinal direction (with 1-move pre-input buffering).
-- **Keyboard**: `H` Hint · `R` Reset · `S` Share Invoice · `M` Toggle Synth Audio · `Esc` Clear selection / close modal.
+- **Mouse or touch:** drag a token, or click two neighbours. You can queue the next move while the board settles.
+- **Keyboard:** `H` hint, `S` invoice, `M` sound, `R` new game, `Esc` close.
 
-## Local Development
+## How it stays smooth
 
-Requires Node.js 20+ (no external packages needed):
+- The game is one HTML file, about 56 KB gzipped, with no network requests after it loads.
+- WebGL draws each frame in two calls: one for the wall, one for every sprite.
+- Sprites are drawn once at start-up. Particles reuse fixed arrays.
+- If frames run long, the game lowers resolution and particle count on its own.
+- `prefers-reduced-motion` turns off shake, flashes, ripples and slow motion.
+
+## Development
+
+Requires Node.js 20 or later. No packages to install.
 
 ```bash
 node scripts/build.mjs
 ```
 
-This builds `site/index.html` from `src/index.html` and runs the core match and detonation unit tests. Open `site/index.html` directly or serve `site/` with any static file server.
+This builds `site/index.html` from `src/index.html`, inlines the fonts, and runs the match and detonation tests.
 
 ## Disclaimer
 
-Token Burn is a non-commercial parody game created for entertainment. Referenced AI brand names and stylized emblems belong to their respective owners and are used purely for satirical homage.
+Token Burn is a non-commercial parody. Brand names and logos belong to their owners.
 
-## Feedback & License
+## Feedback and license
 
-- Found a bug or have an idea? Open an [Issue](https://github.com/highestop/token-burn/issues) using synthetic examples only. External pull requests are disabled.
-- Licensed under the [MIT License](LICENSE).
+- Found a bug or have an idea? Open an [issue](https://github.com/highestop/token-burn/issues) using synthetic examples only. External pull requests are disabled.
+- [MIT License](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for logos and fonts.
