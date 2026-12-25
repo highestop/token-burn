@@ -14,6 +14,20 @@ A match-3 about setting money on fire. Burn AI tokens, stack subscription tiers,
 - **The till keeps printing.** Every match, plan and acquisition lands on the receipt.
 - **Each plan burns a different colour.** Tier up and the flame changes with it.
 
+## Game modes
+
+| Mode | Goal | It ends when |
+| --- | --- | --- |
+| Classic | Burn as much as you can | No moves are left |
+| Free trial | Beat a 60-second clock. Burning a `+5s` token adds five seconds | Time runs out. Every special token on the board goes off first |
+| Auto-renew | Burn subscriptions as they climb one row per move. The number shows how many moves you have left | One climbs off the top |
+
+Each mode keeps its own best score. In Free trial and Auto-renew, a board with no moves reshuffles instead of ending the game.
+
+| Free trial | Auto-renew |
+| --- | --- |
+| ![Free trial mode](docs/assets/free-trial.png) | ![Auto-renew mode](docs/assets/auto-renew.png) |
+
 ## Subscription tiers
 
 | Match | Tier | Effect |
@@ -40,7 +54,7 @@ Press `S` to turn your run into a scorched receipt. Download it, copy the image,
 
 ## How it stays smooth
 
-- The game is one HTML file, about 56 KB gzipped, with no network requests after it loads.
+- The game is one HTML file, about 59 KB gzipped, with no network requests after it loads.
 - WebGL draws each frame in two calls: one for the wall, one for every sprite.
 - Sprites are drawn once at start-up. Particles reuse fixed arrays.
 - If frames run long, the game lowers resolution and particle count on its own.
