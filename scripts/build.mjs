@@ -126,12 +126,27 @@ b = board([
 ]);
 assert.strictEqual(analyzeMatches(b, [[0, 4]])[0].spawnSpecial, 'ultra');
 
-// 6-in-a-row -> MAX
+// 6-in-a-row is still ULTRA
 b = board([
   '2 2 2 2 2 2 3 4', '1 3 4 5 6 0 1 2', '3 4 5 6 0 1 2 3', '4 5 6 0 1 2 3 4',
   '5 6 0 1 2 3 4 5', '6 0 1 2 3 4 5 6', '0 1 2 3 4 5 6 0', '1 2 3 4 5 6 0 1'
 ]);
-assert.strictEqual(analyzeMatches(b, [])[0].spawnSpecial, 'max');
+assert.strictEqual(analyzeMatches(b, [])[0].spawnSpecial, 'ultra');
+
+// 5-in-a-row crossed by 3 -> MAX, keeping its colour and landing on the swapped cell
+b = board([
+  '2 2 2 2 2 1 3 4', '1 3 2 5 6 0 1 2', '3 4 2 6 0 1 2 3', '4 5 6 0 1 2 3 4',
+  '5 6 0 1 2 3 4 5', '6 0 1 2 3 4 5 6', '0 1 2 3 4 5 6 0', '1 2 3 4 5 6 0 1'
+]);
+const [t] = analyzeMatches(b, [[0, 2]]);
+assert.deepStrictEqual([t.spawnSpecial, t.spawnColor, t.cells.length, ...t.spawnPos], ['max', 2, 7, 0, 2]);
+
+// 3 x 3 cross and 4 + 3 T -> PRO
+b = board([
+  '1 2 3 4 5 6 0 1', '3 0 4 5 6 1 2 3', '0 0 0 6 1 2 3 4', '4 0 5 1 2 3 4 5',
+  '5 6 1 2 6 6 6 6', '6 1 2 3 4 6 5 0', '1 2 3 4 5 6 0 1', '2 3 4 5 0 1 2 3'
+]);
+assert.strictEqual(analyzeMatches(b, []).map((g) => g.spawnSpecial).join(), 'pro,pro');
 
 // MAX detonation clears 3 rows + 3 cols (39 cells)
 b = board([

@@ -33,9 +33,9 @@ Each mode keeps its own best score. In Free trial and Auto-renew, a board with n
 | Match | Tier | Effect |
 | --- | --- | --- |
 | 4 in a row | `PLUS` | Burns a 3 × 3 area |
-| L or T | `PRO` | Burns the full row and column |
-| 5 in a row | `ULTRA` | Swap it with a token to buy out that provider. Swap two together to clear the board |
-| 6 or more in a row | `MAX` | Burns 3 rows and 3 columns |
+| L, T or cross | `PRO` | Burns the full row and column |
+| 5 or more in a row | `ULTRA` | Swap it with a token to buy out that provider. Swap two together to clear the board |
+| 5 in a row crossed by 3 | `MAX` | Burns 3 rows and 3 columns |
 
 ![The four tier tokens on the board](docs/assets/tiers.png)
 
