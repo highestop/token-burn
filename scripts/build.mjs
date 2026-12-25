@@ -91,10 +91,10 @@ console.log(`Built site/index.html: ${(rawBytes / 1024).toFixed(1)} KB raw / ${(
 const engineSlice = minJS.slice(minJS.indexOf('const N = 8;'), minJS.indexOf('const SFX ='));
 const ctx = vm.createContext({ Math, Map, Set, Uint8Array, Array });
 vm.runInContext(
-  `${engineSlice}\nthis.exports = { analyzeMatches, expandSpecialDetonations, findValidMoves, cellKey };`,
+  `${engineSlice}\nthis.exports = { climbSubscriptions, renewGap, timeChance, reshuffle, analyzeMatches, expandSpecialDetonations, findValidMoves, cellKey };`,
   ctx
 );
-const { analyzeMatches, expandSpecialDetonations, findValidMoves, cellKey } = ctx.exports;
+const { climbSubscriptions, renewGap, timeChance, reshuffle, analyzeMatches, expandSpecialDetonations, findValidMoves, cellKey } = ctx.exports;
 
 const board = (rows) =>
   rows.map((r) =>
@@ -148,5 +148,30 @@ b = board([
 assert.strictEqual(findValidMoves(b).length, 0);
 b[4][4] = { color: -1, special: 'ultra' };
 assert.ok(findValidMoves(b).length >= 4);
+
+// Auto-renew: stacked subscriptions climb together, and the top row gets charged
+const dead = [
+  '0 1 2 3 4 5 6 0', '2 3 4 5 6 0 1 2', '4 5 6 0 1 2 3 4', '6 0 1 2 3 4 5 6',
+  '1 2 3 4 5 6 0 1', '3 4 5 6 0 1 2 3', '5 6 0 1 2 3 4 5', '0 1 2 3 4 5 6 0'
+];
+b = board(dead);
+const [low, high] = [b[7][2], b[6][2]];
+low.sub = high.sub = true;
+assert.strictEqual(climbSubscriptions(b).moved.size, 3);
+assert.ok(b[5][2] === high && b[6][2] === low);
+b[0][4].sub = true;
+assert.strictEqual(climbSubscriptions(b).charged[1], 4);
+assert.ok(b[5][2] === high, 'nothing moves once a subscription renews');
+
+// Pacing gets harder but never stops
+assert.ok(renewGap(0) > renewGap(40) && renewGap(999) === 1);
+assert.ok(timeChance(1) > timeChance(8) && timeChance(99) > 0);
+
+// Reshuffle rescues a dead board and keeps specials in place
+b = board(dead);
+b[3][3].special = 'plus';
+const kept = b[3][3].color;
+assert.ok(reshuffle(b) && findValidMoves(b).length > 0 && analyzeMatches(b).length === 0);
+assert.ok(b[3][3].special === 'plus' && b[3][3].color === kept);
 
 console.log('Core engine tests passed.');
