@@ -26,7 +26,7 @@
     --mono: "TB Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     --side: clamp(236px, 15vw, 290px);
     --gap: 32px;
-    --b: min(800px, calc(100dvh - 178px), calc(100vw - 2 * var(--side) - 2 * var(--gap) - 40px));
+    --b: min(800px, calc(100dvh - 202px), calc(100vw - 2 * var(--side) - 2 * var(--gap) - 40px));
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -51,8 +51,8 @@
     position: relative;
     display: grid;
     grid-template-columns: var(--side) var(--b) var(--side);
-    grid-template-rows: auto auto 1fr auto;
-    grid-template-areas: "mark mid reg" "call mid reg" "tiers mid reg" ". keys reg";
+    grid-template-rows: auto auto 1fr auto auto;
+    grid-template-areas: "mark mid reg" "call mid reg" "tiers mid reg" ". keys reg" "foot foot foot";
     gap: 14px var(--gap);
   }
 
@@ -178,6 +178,10 @@
 
   .nogl { display: none; position: fixed; inset: 0; z-index: 10; place-content: center; text-align: center; padding: 24px; background: var(--soot); font-size: 14px; }
 
+  .disclaimer { grid-area: foot; text-align: center; font-size: 10.5px; line-height: 1.35; color: var(--dim); opacity: .82; margin-top: -4px; text-shadow: 0 1px 4px var(--soot), 0 0 8px var(--soot); }
+  .disclaimer a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+  .disclaimer a:hover { color: var(--paper); }
+
   /* ---------- small screens ---------- */
   @media (max-width: 1120px) {
     :root { --side: 204px; --gap: 22px; }
@@ -187,8 +191,9 @@
     .till .total { font-size: 54px; }
   }
   @media (max-width: 920px) {
-    :root { --gap: 10px; --b: min(calc(100vw - 28px), calc(100dvh - 344px), 620px); }
-    .app { grid-template-columns: calc(var(--b) * .46 - 5px) calc(var(--b) * .54 - 5px); grid-template-rows: auto; grid-template-areas: "mark keys" "call reg" "mid mid" "tiers tiers"; gap: 10px; }
+    :root { --gap: 10px; --b: min(calc(100vw - 28px), calc(100dvh - 374px), 620px); }
+    .app { grid-template-columns: calc(var(--b) * .46 - 5px) calc(var(--b) * .54 - 5px); grid-template-rows: auto; grid-template-areas: "mark keys" "call reg" "mid mid" "tiers tiers" "foot foot"; gap: 10px; }
+    .disclaimer { font-size: 9.5px; margin-top: -2px; }
     .mark { font-size: 28px; line-height: 34px; padding: 0 8px; justify-self: start; white-space: nowrap; }
     .mark span { display: inline-block; }
     .mark span + span { margin-left: .18em; }
@@ -214,15 +219,15 @@
     .tiers span, .tiers output { display: none; }
   }
   @media (max-height: 560px) and (min-width: 600px) {
-    :root { --side: min(190px, 22vw); --gap: 14px; --b: calc(100dvh - 106px); }
-    .app { grid-template-columns: var(--side) var(--b) var(--side); grid-template-rows: auto auto 1fr auto; grid-template-areas: "mark mid reg" "call mid reg" "tiers mid reg" ". keys reg"; gap: 8px var(--gap); }
+    :root { --side: min(190px, 22vw); --gap: 14px; --b: calc(100dvh - 128px); }
+    .app { grid-template-columns: var(--side) var(--b) var(--side); grid-template-rows: auto auto 1fr auto auto; grid-template-areas: "mark mid reg" "call mid reg" "tiers mid reg" ". keys reg" "foot foot foot"; gap: 8px var(--gap); }
     .mark { font-size: 44px; line-height: .9; padding: 6px 9px; } .mark span { display: block; }
     .mark span + span { margin-left: 0; }
     .call { height: auto; } .tiers { display: none; }
     .reg { height: 0; min-height: 100%; } .till { height: auto; padding-bottom: 18px; }
     .till::after, .feed { display: block; }
     .keys { justify-content: center; }
-    .modes { position: absolute; left: 0; bottom: 0; width: var(--side); margin: 0; grid-template-columns: 1fr; }
+    .modes { position: absolute; left: 0; bottom: 24px; width: var(--side); margin: 0; grid-template-columns: 1fr; }
     .modes button { height: 25px; }
     .banner span { font-size: 17px; }
   }
@@ -306,6 +311,8 @@
     </dl></div>
     <div class="feed" id="feed"><ol class="paper" id="tape"></ol></div>
   </aside>
+
+  <footer class="disclaimer">Personal entertainment &amp; non-commercial use only. Brand marks belong to their owners. <a href="https://github.com/highestop/token-burn/issues" target="_blank" rel="noopener noreferrer">Contact for removal</a>.</footer>
 </div>
 
 <div class="sheet" id="sheet" role="dialog" aria-label="Share your invoice" aria-hidden="true">

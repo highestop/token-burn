@@ -72,7 +72,7 @@ This builds `site/index.html` from `src/index.html`, inlines the fonts, and runs
 
 ## Disclaimer
 
-Token Burn is a non-commercial parody. Brand names and logos belong to their owners.
+Token Burn is a parody created strictly for personal entertainment and non-commercial use. Brand names and logos belong to their respective owners. If any content infringes on your rights, please open an [issue](https://github.com/highestop/token-burn/issues) for prompt removal.
 
 ## Feedback and license
 
