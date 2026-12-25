@@ -105,48 +105,33 @@ const board = (rows) =>
     })
   );
 
-// 4-in-a-row -> PLUS
-let b = board([
-  '0 0 0 0 1 2 3 4', '1 2 3 4 5 6 0 1', '2 3 4 5 6 0 1 2', '3 4 5 6 0 1 2 3',
-  '4 5 6 0 1 2 3 4', '5 6 0 1 2 3 4 5', '6 0 1 2 3 4 5 6', '0 1 2 3 4 5 6 0'
-]);
-assert.strictEqual(analyzeMatches(b, [[0, 2]])[0].spawnSpecial, 'plus');
-
-// L/T match -> PRO
-b = board([
-  '0 0 0 1 2 3 4 5', '0 2 3 4 5 6 0 1', '0 3 4 5 6 0 1 2', '3 4 5 6 0 1 2 3',
-  '4 5 6 0 1 2 3 4', '5 6 0 1 2 3 4 5', '6 0 1 2 3 4 5 6', '1 2 3 4 5 6 0 1'
-]);
-assert.strictEqual(analyzeMatches(b, [[0, 0]])[0].spawnSpecial, 'pro');
-
-// 5-in-a-row -> ULTRA
-b = board([
-  '1 1 1 1 1 2 3 4', '2 3 4 5 6 0 1 2', '3 4 5 6 0 1 2 3', '4 5 6 0 1 2 3 4',
-  '5 6 0 1 2 3 4 5', '6 0 1 2 3 4 5 6', '0 1 2 3 4 5 6 0', '1 2 3 4 5 6 0 1'
-]);
-assert.strictEqual(analyzeMatches(b, [[0, 4]])[0].spawnSpecial, 'ultra');
-
-// 6-in-a-row is still ULTRA
-b = board([
-  '2 2 2 2 2 2 3 4', '1 3 4 5 6 0 1 2', '3 4 5 6 0 1 2 3', '4 5 6 0 1 2 3 4',
-  '5 6 0 1 2 3 4 5', '6 0 1 2 3 4 5 6', '0 1 2 3 4 5 6 0', '1 2 3 4 5 6 0 1'
-]);
-assert.strictEqual(analyzeMatches(b, [])[0].spawnSpecial, 'ultra');
-
-// 5-in-a-row crossed by 3 -> MAX, keeping its colour and landing on the swapped cell
-b = board([
-  '2 2 2 2 2 1 3 4', '1 3 2 5 6 0 1 2', '3 4 2 6 0 1 2 3', '4 5 6 0 1 2 3 4',
-  '5 6 0 1 2 3 4 5', '6 0 1 2 3 4 5 6', '0 1 2 3 4 5 6 0', '1 2 3 4 5 6 0 1'
-]);
-const [t] = analyzeMatches(b, [[0, 2]]);
-assert.deepStrictEqual([t.spawnSpecial, t.spawnColor, t.cells.length, ...t.spawnPos], ['max', 2, 7, 0, 2]);
-
-// 3 x 3 cross and 4 + 3 T -> PRO
-b = board([
-  '1 2 3 4 5 6 0 1', '3 0 4 5 6 1 2 3', '0 0 0 6 1 2 3 4', '4 0 5 1 2 3 4 5',
-  '5 6 1 2 6 6 6 6', '6 1 2 3 4 6 5 0', '1 2 3 4 5 6 0 1', '2 3 4 5 0 1 2 3'
-]);
-assert.strictEqual(analyzeMatches(b, []).map((g) => g.spawnSpecial).join(), 'pro,pro');
+// The tier depends only on how many tokens one match burns, not on its shape.
+let b;
+const shape = (cells, swap = cells[0]) => {
+  const g = Array.from({ length: 8 }, (_, r) => Array.from({ length: 8 }, (_, c) => ({ color: 1 + ((r * 2 + c) % 6), special: '' })));
+  for (const [r, c] of cells) g[r][c].color = 0;
+  return analyzeMatches(g, [swap]).filter((m) => m.color === 0);
+};
+const row = (n, r = 2) => Array.from({ length: n }, (_, c) => [r, c]);
+const stem = (c, from, to) => Array.from({ length: to - from + 1 }, (_, i) => [from + i, c]);
+const sizes = [
+  [row(3), ''], [row(4), 'plus'],
+  [row(5), 'pro'], [[...row(3), ...stem(0, 3, 4)], 'pro'], [[...row(3), ...stem(1, 3, 4)], 'pro'], [[...row(3), [1, 1], [3, 1]], 'pro'],
+  [row(6), 'ultra'], [[...row(4), ...stem(2, 3, 4)], 'ultra'],
+  [row(7), 'max'], [[...row(4), ...stem(1, 3, 5)], 'max'], [[...row(5), ...stem(2, 3, 4)], 'max']
+];
+for (const [cells, tier] of sizes) {
+  const [m, extra] = shape(cells);
+  assert.strictEqual(extra, undefined);
+  assert.deepStrictEqual([m.spawnSpecial, m.cells.length], [tier, cells.length]);
+  if (tier) assert.deepStrictEqual([...m.spawnPos], cells[0], 'the plan lands on the swapped cell');
+}
+// A stub shorter than three does not burn or count, and neither does a 2 x 2 block
+assert.strictEqual(shape([...row(3), [3, 1]])[0].cells.length, 3);
+assert.strictEqual(shape([[2, 1], [2, 2], [3, 1], [3, 2]]).length, 0);
+// ULTRA has no provider; the others keep theirs
+assert.strictEqual(shape(row(6))[0].spawnColor, -1);
+assert.strictEqual(shape(row(7))[0].spawnColor, 0);
 
 // MAX detonation clears 3 rows + 3 cols (39 cells)
 b = board([
