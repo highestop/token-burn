@@ -24,18 +24,26 @@ A match-3 about setting money on fire. Burn AI tokens, stack subscription tiers,
 
 Each mode keeps its own best score. In Free trial and Auto-renew, a board with no moves reshuffles instead of ending the game.
 
+A how-to card opens before each mode. **Got it** closes it until your next visit, **Don't show again** turns it off for that mode, and the `?` button brings it back.
+
+![The how-to card for Classic mode](docs/assets/how-to-play.png)
+
 | Free trial | Auto-renew |
 | --- | --- |
 | ![Free trial mode](docs/assets/free-trial.png) | ![Auto-renew mode](docs/assets/auto-renew.png) |
 
 ## Subscription tiers
 
-| Match | Tier | Effect |
+Burn more tokens in one match, get a bigger plan.
+
+| Tokens in one match | Tier | Effect |
 | --- | --- | --- |
-| 4 in a row | `PLUS` | Burns a 3 × 3 area |
-| L, T or cross | `PRO` | Burns the full row and column |
-| 5 or more in a row | `ULTRA` | Swap it with a token to buy out that provider. Swap two together to clear the board |
-| 5 in a row crossed by 3 | `MAX` | Burns 3 rows and 3 columns |
+| 4 | `PLUS` | Burns a 3 × 3 area |
+| 5 | `PRO` | Burns the full row and column |
+| 6 | `ULTRA` | Swap it with a token to buy out that provider. Swap two together to clear the board |
+| 7 or more | `MAX` | Burns 3 rows and 3 columns |
+
+A match is one connected group of the same token, in any shape: a line, an L, a T or a cross. Only lines of three or more count towards it. Tokens caught in a blast do not.
 
 ![The four tier tokens on the board](docs/assets/tiers.png)
 
@@ -54,7 +62,7 @@ Press `S` to turn your run into a scorched receipt. Download it, copy the image,
 
 ## How it stays smooth
 
-- The game is one HTML file, about 59 KB gzipped, with no network requests after it loads.
+- The game is one HTML file, about 62 KB gzipped, with no network requests after it loads.
 - WebGL draws each frame in two calls: one for the wall, one for every sprite.
 - Sprites are drawn once at start-up. Particles reuse fixed arrays.
 - If frames run long, the game lowers resolution and particle count on its own.

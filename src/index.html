@@ -97,16 +97,16 @@
 
   /* ---------- tier guide ---------- */
   .tiers { grid-area: tiers; align-self: end; list-style: none; background: var(--iron); border-radius: 10px; padding: 6px 12px; }
-  .tiers li { display: grid; grid-template-columns: 50px 1fr auto; align-items: center; gap: 10px; height: 36px; }
+  .tiers li { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 10px; height: 36px; }
   .tiers li + li { border-top: 1px solid var(--iron-2); }
-  .tiers svg { width: 50px; height: 22px; fill: var(--c); }
+  .tiers i { font: 900 30px/1 var(--display); text-align: center; color: var(--c); }
   .tiers b { display: block; font: 900 17px/1 var(--display); letter-spacing: .02em; color: var(--c); }
   .tiers span { display: block; font-size: 10.5px; line-height: 1.2; color: var(--dim); }
   .tiers output { font-weight: 800; color: var(--paper); }
 
   /* ---------- board ---------- */
   .mid { grid-area: mid; width: var(--b); }
-  .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 3px; margin-bottom: 10px; background: var(--iron); border-radius: 10px; }
+  .modes { display: grid; grid-template-columns: repeat(3, 1fr) 30px; gap: 3px; padding: 3px; margin-bottom: 10px; background: var(--iron); border-radius: 10px; }
   .modes button { height: 28px; padding: 0 6px; background: none; box-shadow: none; color: var(--dim); }
   .modes button:hover { background: var(--iron-2); }
   .modes button:active { transform: none; }
@@ -176,6 +176,23 @@
   .sheet div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
   .toast { min-height: 18px; }
 
+  /* ---------- how-to card ---------- */
+  .intro { position: fixed; inset: 0; z-index: 8; display: grid; place-content: center; background: rgba(8, 5, 4, .72); visibility: hidden; opacity: 0; transition: opacity .25s, visibility .25s; }
+  .intro.visible { visibility: visible; opacity: 1; }
+  .card { width: min(350px, calc(100vw - 24px)); max-height: calc(100dvh - 20px); overflow: auto; background: var(--paper); color: var(--ink); padding: 18px 20px 20px; transform: translateY(-60px) rotate(-7deg); transition: transform .42s cubic-bezier(.2, 1.3, .4, 1); }
+  .visible .card { transform: rotate(-1deg); }
+  .card small { display: block; font-size: 11.5px; }
+  .card h2 { font: 900 52px/.86 var(--display); text-transform: uppercase; margin: 5px 0 12px; }
+  .card canvas { display: block; width: 100%; aspect-ratio: 2; background: var(--soot); border-radius: 6px; }
+  .card ol { list-style: none; margin: 13px 0 10px; }
+  .card li { position: relative; padding-left: 24px; margin-bottom: 7px; line-height: 1.4; }
+  .card li::before { counter-increment: n; content: counter(n); position: absolute; left: 0; top: -3px; font: 900 22px/1.1 var(--display); color: #c22a12; }
+  .card ol { counter-reset: n; }
+  .card .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+  .card button { box-shadow: none; height: 42px; padding: 0 6px; }
+  .card .quiet { background: none; color: var(--ink); border: 1px dashed var(--ink); }
+  .card .quiet:hover { background: rgba(28, 21, 17, .08); }
+
   .nogl { display: none; position: fixed; inset: 0; z-index: 10; place-content: center; text-align: center; padding: 24px; background: var(--soot); font-size: 14px; }
 
   .disclaimer { grid-area: foot; text-align: center; font-size: 10.5px; line-height: 1.35; color: var(--dim); opacity: .82; margin-top: -4px; text-shadow: 0 1px 4px var(--soot), 0 0 8px var(--soot); }
@@ -185,8 +202,7 @@
   /* ---------- small screens ---------- */
   @media (max-width: 1120px) {
     :root { --side: 204px; --gap: 22px; }
-    .tiers li { grid-template-columns: 44px 1fr auto; gap: 7px; }
-    .tiers svg { width: 44px; }
+    .tiers li { grid-template-columns: 28px 1fr auto; gap: 8px; }
     .tiers span { font-size: 9.5px; }
     .till .total { font-size: 54px; }
   }
@@ -215,7 +231,8 @@
     .tiers { display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 0; }
     .tiers li { display: block; height: auto; text-align: center; }
     .tiers li + li { border-top: 0; border-left: 1px solid var(--iron-2); }
-    .tiers svg { height: 15px; width: 40px; }
+    .tiers i { display: block; font-size: 22px; }
+    .tiers b { font-size: 14px; }
     .tiers span, .tiers output { display: none; }
   }
   @media (max-height: 560px) and (min-width: 600px) {
@@ -227,9 +244,14 @@
     .reg { height: 0; min-height: 100%; } .till { height: auto; padding-bottom: 18px; }
     .till::after, .feed { display: block; }
     .keys { justify-content: center; }
-    .modes { position: absolute; left: 0; bottom: 24px; width: var(--side); margin: 0; grid-template-columns: 1fr; }
+    .modes { position: absolute; left: 0; bottom: 24px; width: var(--side); margin: 0; grid-template-columns: 1fr 26px; }
+    .modes button:not(#btn-help) { grid-column: 1; }
+    #btn-help { grid-area: 1 / 2 / 4 / 3; height: auto; }
     .modes button { height: 25px; }
     .banner span { font-size: 17px; }
+    .card { width: min(620px, calc(100vw - 24px)); display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; padding: 14px 16px; }
+    .card small, .card h2, .card canvas { grid-column: 1; } .card h2 { font-size: 38px; margin: 4px 0 8px; }
+    .card .side { grid-area: 1 / 2 / 5 / 3; align-self: center; } .card ol { margin-top: 0; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; }
@@ -269,11 +291,11 @@
     <p class="say" id="say"></p>
   </section>
 
-  <ul class="tiers" aria-label="Subscription tiers">
-    <li style="--c:#ff9a3d"><svg viewBox="0 0 50 22"><circle cx="8" cy="11" r="4"/><circle cx="19" cy="11" r="4"/><circle cx="30" cy="11" r="4"/><circle cx="41" cy="11" r="4"/></svg><div><b>PLUS $20</b><span>Burns a 3×3</span></div><output id="n-plus">0</output></li>
-    <li style="--c:#58c4ff"><svg viewBox="0 0 50 22"><circle cx="2.0" cy="6.6" r="2"/><circle cx="2.0" cy="11.0" r="2"/><circle cx="2.0" cy="15.4" r="2"/><circle cx="6.4" cy="15.4" r="2"/><circle cx="10.8" cy="15.4" r="2"/><circle cx="20.6" cy="6.6" r="2"/><circle cx="25.0" cy="6.6" r="2"/><circle cx="29.4" cy="6.6" r="2"/><circle cx="25.0" cy="11.0" r="2"/><circle cx="25.0" cy="15.4" r="2"/><circle cx="43.6" cy="6.6" r="2"/><circle cx="39.2" cy="11.0" r="2"/><circle cx="43.6" cy="11.0" r="2"/><circle cx="48.0" cy="11.0" r="2"/><circle cx="43.6" cy="15.4" r="2"/></svg><div><b>PRO $200</b><span>Row and column</span></div><output id="n-pro">0</output></li>
-    <li style="--c:#e58bff"><svg viewBox="0 0 50 22"><circle cx="5" cy="11" r="4"/><circle cx="15" cy="11" r="4"/><circle cx="25" cy="11" r="4"/><circle cx="35" cy="11" r="4"/><circle cx="45" cy="11" r="4"/></svg><div><b>ULTRA</b><span>Buys the company</span></div><output id="n-ultra">0</output></li>
-    <li style="--c:#ffd84a"><svg viewBox="0 0 50 22"><circle cx="9" cy="3.5" r="3.3"/><circle cx="17" cy="3.5" r="3.3"/><circle cx="25" cy="3.5" r="3.3"/><circle cx="33" cy="3.5" r="3.3"/><circle cx="41" cy="3.5" r="3.3"/><circle cx="25" cy="11" r="3.3"/><circle cx="25" cy="18.5" r="3.3"/></svg><div><b>MAX</b><span>3 rows, 3 columns</span></div><output id="n-max">0</output></li>
+  <ul class="tiers" aria-label="Tokens burned in one match, and the plan you get">
+    <li style="--c:#ff9a3d"><i>4</i><div><b>PLUS $20</b><span>Burns a 3×3</span></div><output id="n-plus">0</output></li>
+    <li style="--c:#58c4ff"><i>5</i><div><b>PRO $200</b><span>Row and column</span></div><output id="n-pro">0</output></li>
+    <li style="--c:#e58bff"><i>6</i><div><b>ULTRA</b><span>Buys the company</span></div><output id="n-ultra">0</output></li>
+    <li style="--c:#ffd84a"><i>7+</i><div><b>MAX</b><span>3 rows, 3 columns</span></div><output id="n-max">0</output></li>
   </ul>
 
   <main class="mid">
@@ -281,6 +303,7 @@
       <button type="button" data-mode="classic">Classic</button>
       <button type="button" data-mode="trial">Free trial</button>
       <button type="button" data-mode="renew">Auto-renew</button>
+      <button type="button" id="btn-help" aria-label="How to play">?</button>
     </div>
     <div class="fuse"><strong id="lvl">Free $0</strong><div class="cord"><i id="cord"></i><b id="spark"></b></div><small id="lvl-pts">0 / 1,000</small></div>
     <div class="board" id="board" role="application" aria-label="Token Burn board. Swap adjacent tokens to line up three or more.">
@@ -325,6 +348,16 @@
   </div>
   <p class="toast" id="toast" role="status"></p>
 </div>
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title" aria-hidden="true"><div class="card">
+  <small id="intro-tag"></small>
+  <h2 id="intro-title"></h2>
+  <canvas id="demo" width="600" height="300" aria-hidden="true"></canvas>
+  <div class="side">
+    <ol id="intro-rules"></ol>
+    <small id="intro-note"></small>
+    <div class="acts"><button type="button" class="hot" id="intro-ok">Got it</button><button type="button" class="quiet" id="intro-off">Don't show again</button></div>
+  </div>
+</div></div>
 <p class="nogl" id="nogl">Token Burn needs WebGL to light things on fire.<br>Turn on hardware acceleration and reload.</p>
 
 <script>
@@ -359,7 +392,7 @@
   function formatLevel(lv) { return TIER_LEVELS[Math.min(TIER_LEVELS.length - 1, lv - 1)]; }
 
   /* ======================== PURE GAME ENGINE ======================== */
-  // Special tier keys: '' | 'plus' (4-row) | 'pro' (L, T, cross) | 'ultra' (5+ row) | 'max' (5-row crossed by 3)
+  // Special tier keys: '' | 'plus' (4 tokens) | 'pro' (5) | 'ultra' (6) | 'max' (7+)
   function cellKey(r, c) { return (r << 3) | c; }
   function keyToRC(k) { return [k >> 3, k & 7]; }
   function levelTarget(lv) { return 1000 + (lv - 1) * 750; }
@@ -446,23 +479,16 @@
         if (run.len > maxLen) { maxLen = run.len; longestRun = run; }
       }
 
-      const hasH = hSet.size > 0;
-      const hasV = vSet.size > 0;
       const intersections = [];
       for (const k of hSet) if (vSet.has(k)) intersections.push(k);
 
       let spawnSpecial = '';
       let spawnColor = compRuns[0].color;
-      if (maxLen >= 5 && hasH && hasV) {
-        spawnSpecial = 'max';
-      } else if (maxLen >= 5) {
-        spawnSpecial = 'ultra';
-        spawnColor = -1;
-      } else if (hasH && hasV) {
-        spawnSpecial = 'pro';
-      } else if (maxLen === 4) {
-        spawnSpecial = 'plus';
-      }
+      const size = cellMap.size;
+      if (size >= 7) spawnSpecial = 'max';
+      else if (size === 6) { spawnSpecial = 'ultra'; spawnColor = -1; }
+      else if (size === 5) spawnSpecial = 'pro';
+      else if (size === 4) spawnSpecial = 'plus';
 
       let spawnPos = null;
       if (spawnSpecial) {
@@ -478,7 +504,7 @@
       groups.push({
         color: compRuns[0].color,
         cells: Array.from(cellMap.values()),
-        maxLen, hasH, hasV, spawnSpecial, spawnColor, spawnPos
+        maxLen, spawnSpecial, spawnColor, spawnPos
       });
     }
 
@@ -568,7 +594,7 @@
       for (let rr = r - 1; rr >= 0 && grid[rr][c] && grid[rr][c].color === col; rr--) v++;
       for (let rr = r + 1; rr < N && grid[rr][c] && grid[rr][c].color === col; rr++) v++;
       if (h >= 3 || v >= 3) {
-        const w = (h >= 3 && v >= 3) ? 45 : Math.max(h, v) * 10;
+        const w = Math.min(75, ((h >= 3 ? h : 0) + (v >= 3 ? v : 0) - (h >= 3 && v >= 3 ? 1 : 0)) * 10);
         if (w > best) best = w;
       }
     }
@@ -1434,10 +1460,11 @@ void main(){
 
   function setMode(m) {
     mode = m; store(MODE_KEY, m);
-    for (const b of $('modes').children) b.setAttribute('aria-pressed', String(b.dataset.mode === m));
+    for (const b of $('modes').querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', String(b.dataset.mode === m));
     $('app').classList.toggle('timed', m === 'trial'); $('app').classList.remove('late');
     bestScore = parseInt(stored(MODES[m].key) || '0', 10) || 0;
     startNewGame();
+    if (!introSeen.has(m)) openIntro(); // once per visit, or never after "Don't show again"
   }
 
   function startNewGame() {
@@ -1546,7 +1573,7 @@ void main(){
     let base = 0, sumR = 0, sumC = 0, count = 0;
     for (const grp of groups) {
       for (const [r, c] of grp.cells) { initial.add(cellKey(r, c)); sumR += r; sumC += c; count++; }
-      const pts = grp.spawnSpecial === 'max' ? 250 : (grp.maxLen >= 5 || (grp.hasH && grp.hasV)) ? 150 : grp.maxLen === 4 ? 100 : 50;
+      const pts = { plus: 100, pro: 150, ultra: 200, max: 250 }[grp.spawnSpecial] || 50;
       base += pts;
       if (rows.length < 3) rows.push(['', `${BRANDS[grp.color].brand} ×${grp.cells.length}`, billOf(pts * cascade * level)]);
       if (grp.spawnSpecial && grp.spawnPos) spawns.set(cellKey(grp.spawnPos[0], grp.spawnPos[1]), { color: grp.spawnColor, special: grp.spawnSpecial });
@@ -1686,14 +1713,16 @@ void main(){
       }
     }
 
-    if (mode === 'trial' && clockOn && clock > 0 && !finales && state !== 'gameover' && !isOpen()) {
+    if (mode === 'trial' && clockOn && clock > 0 && !finales && state !== 'gameover' && !isOpen() && !introOpen()) {
       clock = Math.max(0, clock - real); showClock();
       const t = Math.ceil(clock);
       if (t <= 10 && t !== lastTick) { lastTick = t; if (t > 0) SFX.tick(); say('late'); }
     }
 
-    stateTimer += dt;
-    if (state === 'idle' && mode === 'trial' && clock <= 0) finale();
+    // The board waits behind the how-to card, then rains in.
+    if (!introOpen()) stateTimer += dt;
+    if (introOpen()) drawDemo(real);
+    else if (state === 'idle' && mode === 'trial' && clock <= 0) finale();
     else if (state === 'idle') {
       idleTimer += dt;
       if (!hintMove && idleTimer >= (mode === 'trial' ? 5 : 7.5)) { const m = findValidMoves(grid); if (m.length) { hintMove = m[0]; say('idle'); } }
@@ -1880,6 +1909,89 @@ void main(){
     if (m.length) { hintMove = m[0]; SFX.select(); say('hint'); }
   }
 
+  /* ======================== HOW-TO CARD ======================== */
+  const INTRO = {
+    classic: ['Expense policy, page 1 of 1', 'Burn responsibly', ['Swap two neighbours. Line up three or more to burn them.', 'Burn 4, 5, 6 or 7+ in one match to buy a bigger plan. Bigger plan, bigger fire.', 'Out of moves? Your card gets declined.'], 'Questions? Penny would rather you did not.'],
+    trial: ['Limited time offer', '60 seconds, free*', ['The clock starts with your first swap.', 'Burn +5s tokens to stretch the trial.', 'At zero, every plan on the board goes off at once. Save a few.'], '* Nothing is free.'],
+    renew: ['We value your subscription', 'Cancel anytime*', ['Subscriptions climb one row every move.', 'Burn one to cancel it. Its number is the moves you have left.', 'Let one climb off the top and you own it for another year.'], '* Terms, conditions and gravity apply.']
+  };
+  const INTRO_KEY = 'token_burn_intro_off_v1';
+  const introSeen = new Set((stored(INTRO_KEY) || '').split(','));
+  const intro = $('intro');
+  const introOpen = () => intro.classList.contains('visible');
+  let demo = null, demoT = 0;
+
+  // A tiny scripted board: tokens with timed positions, burns and arrivals.
+  function buildDemo(m) {
+    const renew = m === 'renew', toks = [];
+    const at = (renew ? ['534106', '062354', '413062'] : ['402153', '511316', '046205']).map((row, r) => [...row].map((k, c) => {
+      const t = { k: +k, pos: [[0, c, r]], born: 0, burn: 9, tag: '' }; toks.push(t); return t;
+    }));
+    const swap = (t, r1, c1, r2, c2) => { const a = at[r1][c1], b = at[r2][c2]; at[r1][c1] = b; at[r2][c2] = a; a.pos.push([t, c2, r2]); b.pos.push([t, c1, r1]); };
+    const drop = (t, r, c, k) => {
+      at[r][c].burn = t;
+      for (let y = r; y > 0; y--) { at[y][c] = at[y - 1][c]; at[y][c].pos.push([t + 0.3, c, y]); }
+      const n = (at[0][c] = { k, pos: [[0, c, -1], [t + 0.3, c, 0]], born: t + 0.3, burn: 9, tag: '' }); toks.push(n);
+    };
+    if (renew) {
+      at[2][2].tag = 'sub'; swap(0.7, 2, 2, 1, 2); swap(1.5, 1, 2, 0, 2); swap(2.5, 0, 3, 1, 3);
+      drop(2.8, 0, 1, 6); drop(2.8, 0, 2, 5); drop(2.8, 0, 3, 2);
+      return { toks, pick: [2, 2.5, [0, 3], [1, 3]], word: ['Cancelled', 2.8, 2, 0.75], end: 4.2 };
+    }
+    if (m === 'trial') at[1][2].tag = 'time';
+    swap(1, 0, 3, 1, 3);
+    const plus = at[1][3]; plus.up = 1.45;
+    drop(1.3, 1, 1, 6); drop(1.3, 1, 2, 4); drop(1.3, 1, 4, 0);
+    return { toks, pick: [0.4, 1, [0, 3], [1, 3]], word: m === 'trial' ? ['+5s', 1.3, 2.2, 0.75] : ['Plus $20', 1.5, 3, 0.72], end: 3.4 };
+  }
+
+  function drawDemo(dt) {
+    demoT = CALM ? 1.9 : (demoT + dt) % demo.end;
+    const t = demoT, c = $('demo').getContext('2d'), u = 100;
+    const img = (uv, x, y, w, h, a = 1, rot = 0) => { c.save(); c.globalAlpha = a; c.translate(x, y); c.rotate(rot); c.drawImage(atlasCv, uv[0] * AW, uv[1] * AH, (uv[2] - uv[0]) * AW, (uv[3] - uv[1]) * AH, -w / 2, -h / 2, w, h); c.restore(); };
+    c.clearRect(0, 0, 600, 300);
+    const fade = CALM ? 1 : Math.min(1, t * 5, (demo.end - t) * 5);
+    const [p0, p1, a, b] = demo.pick;
+    if (t > p0 && t < p1) for (const [r, q] of [a, b]) img(S.pick, (q + 0.5) * u, (r + 0.5) * u, 104, 104, fade, t * 3);
+    for (const k of demo.toks) {
+      const age = (t - k.burn) / 0.5;
+      if (t < k.born || age >= 1) continue;
+      let i = k.pos.length - 1; while (i > 0 && k.pos[i][0] > t) i--;
+      const [t0, x1, y1] = k.pos[i], [, x0, y0] = k.pos[Math.max(0, i - 1)], e = i ? easeOut(Math.min(1, (t - t0) / 0.24)) : 1;
+      const x = (x0 + (x1 - x0) * e + 0.5) * u, y = (y0 + (y1 - y0) * e + 0.5) * u, z = age > 0 ? 1 + age * 0.25 : 1, al = age > 0 ? 1 - age : fade;
+      if (k.up && t > k.up) img(S.crown, x, y, 112, 112, fade, t);
+      if (k.tag) img(k.tag === 'sub' ? S.renew : S.halo, x, y, 108 * z, 108 * z, al, k.tag === 'sub' ? t * 1.6 : 0);
+      img(S.tok[k.k], x, y, 100 * z, 100 * z, al);
+      if (k.tag) img(S.tag[k.tag === 'sub' ? y1 + 1 : 0], x, y + 34, 68, 41, al);
+      if (k.up && t > k.up) img(S.pill.plus, x, y + 34, 92, 35, fade);
+      if (age > 0) { img(S.glow, x, y, 190, 190, 1 - age); for (let j = 0; j < 3; j++) img(S.glyph[(k.k * 3 + j) % 16], x + (j - 1) * 30 * (1 + age), y - age * (50 + j * 22), 30, 30, 1 - age, age * j); }
+    }
+    const [word, w0, wx, wy] = demo.word, wa = t - w0;
+    if (wa > 0 && wa < 1.3) {
+      c.save(); c.globalAlpha = Math.min(1, wa * 8, (1.3 - wa) * 4); c.font = '900 62px "TB Display", Impact, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+      c.lineWidth = 14; c.strokeStyle = '#0e0a08'; c.fillStyle = mode === 'classic' ? '#ff9a3d' : '#5ff0b4';
+      c.strokeText(word, (wx + 0.5) * u, wy * u); c.fillText(word, (wx + 0.5) * u, wy * u); c.restore();
+    }
+  }
+
+  function openIntro() {
+    const [tag, title, rules, note] = INTRO[mode];
+    $('intro-tag').textContent = tag; $('intro-title').textContent = title; $('intro-note').textContent = note;
+    $('intro-rules').replaceChildren(...rules.map((text) => { const li = document.createElement('li'); li.textContent = text; return li; }));
+    demo = buildDemo(mode); demoT = 0;
+    selected = drag = dragStart = null;
+    intro.classList.add('visible'); intro.setAttribute('aria-hidden', 'false'); $('app').inert = true;
+    $('intro-ok').focus({ preventScroll: true });
+  }
+  function closeIntro(forever) {
+    if (!introOpen()) return;
+    introSeen.add(mode);
+    if (forever) store(INTRO_KEY, [...new Set((stored(INTRO_KEY) || '').split(',').filter(Boolean).concat(mode))].join());
+    intro.classList.remove('visible'); intro.setAttribute('aria-hidden', 'true'); $('app').inert = false;
+    if (!CALM) ignite(view.w / 2, view.h / 2, Math.min(view.w, view.h) * 0.4, 1.1);
+    SFX.select();
+  }
+
   /* ======================== INVOICE ======================== */
   const VERDICTS = [[30000, 'AGI monopoly overlord'], [15000, 'Series Z founder'], [8000, 'GPU thermal arsonist'], [3500, '$200/mo deep researcher'], [1000, '$20/mo prompt engineer'], [0, 'Free tier tourist']];
   const verdict = () => VERDICTS.find(([min]) => score >= min)[1];
@@ -1970,6 +2082,7 @@ void main(){
   on('inv-txt', async () => { try { await navigator.clipboard.writeText(buildTextReceipt()); toast('Text copied'); } catch { toast('Copy was blocked. Use Download PNG.'); } });
 
   $('modes').addEventListener('click', (e) => { const m = e.target.dataset.mode; if (m && m !== mode) setMode(m); });
+  on('btn-help', openIntro); on('intro-ok', () => closeIntro(false)); on('intro-off', () => closeIntro(true));
   on('btn-hint', triggerHint); on('btn-new', startNewGame); on('go-again', startNewGame);
   function setSound(v) { SFX.setEnabled(v); const b = $('btn-sound'); b.setAttribute('aria-pressed', String(v)); b.children[0].textContent = v ? ' on' : ' off'; }
   on('btn-sound', () => setSound(!SFX.isEnabled()));
@@ -1977,6 +2090,7 @@ void main(){
   addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
     const k = e.key.toLowerCase();
+    if (introOpen()) { if (k === 'escape') closeIntro(false); return; }
     if (k === 'escape') { if (isOpen()) closeInvoice(); else selected = null; }
     else if (isOpen()) return;
     else if (k === 'h') triggerHint(); else if (k === 'r') startNewGame(); else if (k === 's') openInvoice(); else if (k === 'm') setSound(!SFX.isEnabled());
