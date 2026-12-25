@@ -1,0 +1,3030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Token Burn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-0: #05070d;
+    --bg-1: #0b101d;
+    --panel: rgba(13, 18, 32, 0.84);
+    --panel-border: rgba(148, 163, 184, 0.14);
+    --text: #f1f5f9;
+    --muted: #8494ad;
+    --cyan: #38bdf8;
+    --violet: #a78bfa;
+    --gold: #fbbf24;
+    --green: #4ade80;
+    --radius: 14px;
+    --sans: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    background:
+      linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px) 0 0 / 32px 32px,
+      linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px) 0 0 / 32px 32px,
+      radial-gradient(860px 560px at 14% 12%, rgba(56, 189, 248, 0.11), transparent 60%),
+      radial-gradient(820px 580px at 88% 88%, rgba(168, 85, 247, 0.12), transparent 60%),
+      linear-gradient(160deg, var(--bg-0) 0%, var(--bg-1) 100%);
+    color: var(--text);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .app {
+    height: 100%;
+    width: 100%;
+    max-width: 1090px;
+    margin: 0 auto;
+    padding: 18px 22px;
+    display: grid;
+    grid-template-columns: 288px minmax(0, 1fr);
+    gap: 24px;
+    align-items: center;
+  }
+
+  /* Left Console Sidebar */
+  .hud {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: min(646px, calc(100vh - 36px));
+    justify-content: space-between;
+  }
+
+  .hud-top {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .brand-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .status-led {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 10px var(--green);
+    flex-shrink: 0;
+  }
+
+  .brand h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, #ffffff 0%, #bae6fd 55%, #ddd6fe 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    line-height: 1.15;
+  }
+
+  .brand .sub {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* Segmented Switch */
+  .seg {
+    display: inline-flex;
+    background: rgba(8, 12, 24, 0.85);
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .seg button {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.14s ease, color 0.14s ease;
+  }
+
+  .seg button.active {
+    background: rgba(56, 189, 248, 0.2);
+    color: #e0f2fe;
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+
+  .score-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .best-val {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    color: #cbd5e1;
+    font-size: 11px;
+  }
+
+  .score-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .score-num {
+    font-family: var(--mono);
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    color: #ffffff;
+    text-shadow: 0 2px 18px rgba(56, 189, 248, 0.25);
+  }
+
+  .bill-pill {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #4ade80;
+    background: rgba(34, 197, 94, 0.12);
+    border: 1px solid rgba(74, 222, 128, 0.24);
+    border-radius: 7px;
+    padding: 2px 7px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .level-block {
+    margin-top: 13px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(148, 163, 184, 0.11);
+  }
+
+  .level-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 7px;
+    gap: 6px;
+  }
+
+  .level-tag {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: #fde68a;
+    letter-spacing: 0.02em;
+  }
+
+  .level-pts {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .progress-track {
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(8, 12, 24, 0.95);
+    overflow: hidden;
+    border: 1px solid rgba(148, 163, 184, 0.12);
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #38bdf8 0%, #818cf8 55%, #f472b6 100%);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+    transition: width 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+    padding-top: 11px;
+    border-top: 1px solid rgba(148, 163, 184, 0.11);
+  }
+
+  .stat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .stat-k {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .stat-v {
+    font-family: var(--mono);
+    font-size: 14.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #e2e8f0;
+  }
+
+  /* Controls */
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--panel-border);
+    background: rgba(22, 31, 52, 0.78);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .btn:hover {
+    background: rgba(38, 52, 82, 0.9);
+    border-color: rgba(148, 163, 184, 0.3);
+  }
+
+  .btn:active { transform: scale(0.97); }
+
+  .btn.primary {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(139, 92, 246, 0.28));
+    border-color: rgba(129, 140, 248, 0.42);
+  }
+
+  .btn.primary:hover {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.36), rgba(139, 92, 246, 0.4));
+  }
+
+  .btn kbd {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: rgba(8, 12, 24, 0.7);
+    color: var(--muted);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+  }
+
+  .switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    padding: 9px 14px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+  }
+
+  /* Subscription Tier Legend */
+  .legend {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 13px 15px;
+  }
+
+  .legend-title {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .legend-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .legend-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+  }
+
+  .tier-badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    padding: 2px 6px;
+    border-radius: 5px;
+    flex-shrink: 0;
+    min-width: 52px;
+    text-align: center;
+  }
+
+  .tier-badge.plus {
+    background: linear-gradient(135deg, #f97316, #eab308);
+    color: #1c0f02;
+    box-shadow: 0 0 10px rgba(249, 115, 22, 0.35);
+  }
+
+  .tier-badge.pro {
+    background: linear-gradient(135deg, #38bdf8, #818cf8);
+    color: #061326;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.38);
+  }
+
+  .tier-badge.ultra {
+    background: linear-gradient(135deg, #f43f5e, #a855f7, #38bdf8);
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(168, 85, 247, 0.45);
+  }
+
+  .tier-badge.max {
+    background: linear-gradient(135deg, #fef08a, #f97316, #e11d48);
+    color: #1a0505;
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.48);
+  }
+
+  .legend-rule {
+    color: #cbd5e1;
+    font-size: 11.5px;
+    text-align: right;
+  }
+
+  .legend-price {
+    font-family: var(--mono);
+    color: var(--muted);
+    font-size: 10px;
+    margin-left: 4px;
+  }
+
+  /* Board Stage */
+  .stage-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .stage-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .board-frame {
+    position: relative;
+    width: min(620px, calc(100vh - 68px), calc(100vw - 356px));
+    height: min(620px, calc(100vh - 68px), calc(100vw - 356px));
+    border-radius: 18px;
+    padding: 10px;
+    background:
+      linear-gradient(145deg, rgba(56, 189, 248, 0.25), rgba(15, 23, 42, 0.65) 50%, rgba(168, 85, 247, 0.25));
+    box-shadow:
+      0 26px 64px rgba(0, 0, 0, 0.68),
+      0 0 0 1px rgba(148, 163, 184, 0.14),
+      inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+
+  /* Subtle GPU-rack precision corner brackets */
+  .board-frame::before,
+  .board-frame::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 21px;
+    pointer-events: none;
+    border: 1px solid rgba(56, 189, 248, 0.14);
+    mask-image: radial-gradient(circle at 0 0, #000 32px, transparent 33px),
+                radial-gradient(circle at 100% 0, #000 32px, transparent 33px),
+                radial-gradient(circle at 0 100%, #000 32px, transparent 33px),
+                radial-gradient(circle at 100% 100%, #000 32px, transparent 33px);
+    -webkit-mask-image: radial-gradient(circle at 0 0, #000 32px, transparent 33px),
+                        radial-gradient(circle at 100% 0, #000 32px, transparent 33px),
+                        radial-gradient(circle at 0 100%, #000 32px, transparent 33px),
+                        radial-gradient(circle at 100% 100%, #000 32px, transparent 33px);
+  }
+
+  .board-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 11px;
+    overflow: hidden;
+    background: #080c17;
+    box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.14);
+  }
+
+  canvas#board {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: pointer;
+  }
+
+  .hover-bar {
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .hover-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 3px;
+    background: rgba(148, 163, 184, 0.35);
+    transition: background 0.12s ease, box-shadow 0.12s ease;
+  }
+
+  .hover-bar strong {
+    color: #e2e8f0;
+    font-weight: 700;
+  }
+
+  /* Game Over Modal */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(5, 8, 16, 0.82);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.28s ease;
+    padding: 20px;
+  }
+
+  .overlay.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .modal {
+    width: min(330px, 100%);
+    background: rgba(13, 19, 34, 0.96);
+    border: 1px solid rgba(248, 113, 113, 0.32);
+    border-radius: 16px;
+    padding: 22px 20px;
+    text-align: center;
+    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65);
+  }
+
+  .modal-code {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: #fca5a5;
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(248, 113, 113, 0.3);
+    border-radius: 6px;
+    padding: 2px 8px;
+    margin-bottom: 10px;
+  }
+
+  .modal h2 {
+    font-size: 21px;
+    font-weight: 800;
+    margin-bottom: 6px;
+    color: #f8fafc;
+  }
+
+  .modal p {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .modal-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 18px;
+    text-align: left;
+    background: rgba(6, 9, 18, 0.72);
+    border-radius: 11px;
+    padding: 12px 14px;
+    border: 1px solid rgba(148, 163, 184, 0.1);
+  }
+
+  .modal .btn.primary {
+    width: 100%;
+    padding: 11px;
+    font-size: 13.5px;
+  }
+
+  .modal-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .controls .btn.full {
+    grid-column: 1 / -1;
+  }
+
+  /* Share Invoice Modal */
+  .share-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(3, 6, 14, 0.82);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+
+  .share-overlay.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .share-sheet {
+    width: min(440px, 100%);
+    max-height: calc(100vh - 36px);
+    overflow-y: auto;
+    background: rgba(11, 16, 30, 0.96);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .share-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .share-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #f8fafc;
+    letter-spacing: -0.01em;
+  }
+
+  .share-close {
+    appearance: none;
+    border: 1px solid var(--panel-border);
+    background: rgba(22, 31, 52, 0.7);
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+    cursor: pointer;
+  }
+
+  .share-close:hover {
+    color: #f8fafc;
+    border-color: rgba(148, 163, 184, 0.35);
+  }
+
+  canvas#invoice-canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 12px;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    background: #070b14;
+  }
+
+  .share-actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .share-actions .btn {
+    padding: 9px 8px;
+    font-size: 12px;
+  }
+
+  .share-toast {
+    min-height: 16px;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--green);
+  }
+
+  @media (max-width: 840px) {
+    html, body { overflow-y: auto; }
+    .app {
+      height: auto;
+      min-height: 100%;
+      grid-template-columns: 1fr;
+      padding: 12px 12px 20px;
+      gap: 12px;
+      align-content: start;
+    }
+    .hud { height: auto; gap: 10px; }
+    .hud-top { gap: 10px; }
+    .score-num { font-size: 25px; }
+    .legend { display: none; }
+    .board-frame {
+      width: min(94vw, 520px);
+      height: min(94vw, 520px);
+      padding: 7px;
+      border-radius: 15px;
+    }
+    .btn kbd { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="hud">
+    <div class="hud-top">
+      <div class="brand-row">
+        <div class="brand">
+          <div class="brand-line">
+            <span class="status-led"></span>
+            <h1>Token Burn</h1>
+          </div>
+          <span class="sub">AI TIER MATCH-3 · BILLING SIM</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="score-label">
+          <span>Tokens Burned</span>
+          <span class="best-val"><span>Best</span><strong id="best-score">0</strong></span>
+        </div>
+        <div class="score-row">
+          <div class="score-num" id="score-val">0</div>
+          <span class="bill-pill" id="bill-val">$0.00</span>
+        </div>
+
+        <div class="level-block">
+          <div class="level-head">
+            <span class="level-tag" id="level-label">LV 1 · Free $0</span>
+            <span class="level-pts" id="level-pts">0 / 1,000</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-item">
+            <span class="stat-k">Max Chain</span>
+            <span class="stat-v" id="stat-cascade">0×</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-k">Upgrades</span>
+            <span class="stat-v" id="stat-specials">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button type="button" class="btn primary" id="btn-hint">
+          <span>Hint</span><kbd>H</kbd>
+        </button>
+        <button type="button" class="btn" id="btn-restart">
+          <span>Reset</span><kbd>R</kbd>
+        </button>
+        <button type="button" class="btn full" id="btn-share">
+          <span>Share Invoice</span><kbd>S</kbd>
+        </button>
+      </div>
+
+      <div class="switch-row">
+        <span>Synth Audio</span>
+        <div class="seg" role="group" aria-label="Sound">
+          <button type="button" id="sfx-on" class="active">On</button>
+          <button type="button" id="sfx-off">Off</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card legend">
+      <div class="legend-title">Subscription Tiers</div>
+      <div class="legend-list">
+        <div class="legend-row">
+          <span class="tier-badge plus">PLUS</span>
+          <span class="legend-rule">4 row · 3×3 burst<span class="legend-price">$20</span></span>
+        </div>
+        <div class="legend-row">
+          <span class="tier-badge pro">PRO</span>
+          <span class="legend-rule">L / T · Deep scan<span class="legend-price">$200</span></span>
+        </div>
+        <div class="legend-row">
+          <span class="tier-badge ultra">ULTRA</span>
+          <span class="legend-rule">5 row · Acquire all<span class="legend-price">∞</span></span>
+        </div>
+        <div class="legend-row">
+          <span class="tier-badge max">MAX</span>
+          <span class="legend-rule">6+ row · Meltdown<span class="legend-price">GPU</span></span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="stage-wrap">
+    <div class="stage-col">
+      <div class="board-frame">
+        <div class="board-inner">
+          <canvas id="board" aria-label="Token Burn AI Subscription Match-3 Board"></canvas>
+          <div class="overlay" id="gameover-overlay">
+            <div class="modal">
+              <span class="modal-code">HTTP 429 · QUOTA EXCEEDED</span>
+              <h2>Rate Limited</h2>
+              <p>Quota exhausted — no valid AI merges left</p>
+              <div class="modal-stats">
+                <div class="stat-item">
+                  <span class="stat-k">Tokens Burned</span>
+                  <span class="stat-v" id="go-score">0</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-k">Peak Tier</span>
+                  <span class="stat-v" id="go-level">LV 1</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-k">Max Chain</span>
+                  <span class="stat-v" id="go-cascade">0×</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-k">Upgrades</span>
+                  <span class="stat-v" id="go-specials">0</span>
+                </div>
+              </div>
+              <div class="modal-actions">
+                <button type="button" class="btn primary" id="btn-go-share">Share API Invoice</button>
+                <button type="button" class="btn" id="btn-play-again">Top Up &amp; Retry</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hover-bar" id="hover-bar">
+        <span class="hover-dot" id="hover-dot"></span>
+        <span id="hover-text"></span>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="share-overlay" id="invoice-overlay" aria-hidden="true">
+  <div class="share-sheet" role="dialog" aria-label="Share Monthly API Invoice">
+    <div class="share-head">
+      <span class="share-title">Monthly API Invoice</span>
+      <button type="button" class="share-close" id="btn-share-close">ESC</button>
+    </div>
+    <canvas id="invoice-canvas" width="840" height="1040"></canvas>
+    <div class="share-actions">
+      <button type="button" class="btn primary" id="btn-dl-png">Download PNG</button>
+      <button type="button" class="btn" id="btn-copy-img">Copy Image</button>
+      <button type="button" class="btn" id="btn-copy-txt">Copy Receipt</button>
+    </div>
+    <div class="share-toast" id="share-toast"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ======================== CONSTANTS ======================== */
+  const N = 8;
+  const COLORS = 7;
+  const BEST_KEY = 'token_burn_best_v1';
+
+  const TIER_LEVELS = [
+    'Free $0',
+    'Plus $20',
+    'Team $30',
+    'Pro $200',
+    'Ultra $250',
+    'API Tier 5',
+    'H100 Rack',
+    'GB200 Pod',
+    'Stargate',
+    'AGI Cluster'
+  ];
+
+  const HOVER_IDLE = 'Drag or click adjacent AI chips · 4/5/6 match for higher tiers';
+  const TIER_NAMES = { plus: 'PLUS · $20/mo', pro: 'PRO · $200/mo', ultra: 'ULTRA · Acquire All', max: 'AGI MAX · Meltdown' };
+  const CALLOUTS = ['', '', 'CACHED! 2×', 'THINKING! 3×', 'SCALING! 4×', 'GPU MELTING! 5×', 'SERIES Z! 6×', 'AGI ACHIEVED! 7×'];
+
+  const BRANDS = [
+    { brand: 'Grok',         sub: 'xAI',       top: '#f43f5e', main: '#dc2626', bottom: '#881337', edge: '#fda4af', glow: 'rgba(244, 63, 94, 0.85)',  darkInk: false },
+    { brand: 'Anthropic',    sub: 'Claude',    top: '#fb923c', main: '#ea580c', bottom: '#9a3412', edge: '#fed7aa', glow: 'rgba(249, 115, 22, 0.85)', darkInk: false },
+    { brand: 'Hugging Face', sub: 'Open Hub',  top: '#fde047', main: '#eab308', bottom: '#a16207', edge: '#fef9c3', glow: 'rgba(250, 204, 21, 0.85)', darkInk: true  },
+    { brand: 'NVIDIA',       sub: 'CUDA GPU',  top: '#4ade80', main: '#16a34a', bottom: '#14532d', edge: '#bbf7d0', glow: 'rgba(34, 197, 94, 0.85)',  darkInk: false },
+    { brand: 'DeepSeek',     sub: 'R1 / V3',   top: '#60a5fa', main: '#2563eb', bottom: '#1e3a8a', edge: '#bfdbfe', glow: 'rgba(59, 130, 246, 0.85)', darkInk: false },
+    { brand: 'Gemini',       sub: 'Google AI', top: '#c084fc', main: '#9333ea', bottom: '#581c87', edge: '#e9d5ff', glow: 'rgba(168, 85, 247, 0.85)', darkInk: false },
+    { brand: 'OpenAI',       sub: 'ChatGPT',   top: '#ffffff', main: '#e2e8f0', bottom: '#94a3b8', edge: '#ffffff', glow: 'rgba(226, 232, 240, 0.9)', darkInk: true  }
+  ];
+
+  function formatLevel(lv) { return `LV ${lv} · ${TIER_LEVELS[Math.min(TIER_LEVELS.length - 1, lv - 1)]}`; }
+
+  /* ======================== PURE GAME ENGINE ======================== */
+  // Special tier keys: '' | 'plus' (4-row) | 'pro' (L/T) | 'ultra' (5-row) | 'max' (6+ row)
+  function cellKey(r, c) { return (r << 3) | c; }
+  function keyToRC(k) { return [k >> 3, k & 7]; }
+  function levelTarget(lv) { return 1000 + (lv - 1) * 750; }
+
+  function analyzeMatches(grid, swapCells = []) {
+    const runs = [];
+
+    for (let r = 0; r < N; r++) {
+      let c = 0;
+      while (c < N) {
+        const g = grid[r][c];
+        if (!g || g.color < 0 || g.special === 'ultra') { c++; continue; }
+        let end = c + 1;
+        while (end < N && grid[r][end] && grid[r][end].color === g.color && grid[r][end].special !== 'ultra') end++;
+        if (end - c >= 3) {
+          const cells = [];
+          for (let k = c; k < end; k++) cells.push([r, k]);
+          runs.push({ dir: 'H', color: g.color, cells, len: end - c });
+        }
+        c = end;
+      }
+    }
+
+    for (let c = 0; c < N; c++) {
+      let r = 0;
+      while (r < N) {
+        const g = grid[r][c];
+        if (!g || g.color < 0 || g.special === 'ultra') { r++; continue; }
+        let end = r + 1;
+        while (end < N && grid[end][c] && grid[end][c].color === g.color && grid[end][c].special !== 'ultra') end++;
+        if (end - r >= 3) {
+          const cells = [];
+          for (let k = r; k < end; k++) cells.push([k, c]);
+          runs.push({ dir: 'V', color: g.color, cells, len: end - r });
+        }
+        r = end;
+      }
+    }
+
+    if (runs.length === 0) return [];
+
+    const visited = new Uint8Array(runs.length);
+    const cellToRuns = new Map();
+    for (let i = 0; i < runs.length; i++) {
+      for (const [r, c] of runs[i].cells) {
+        const k = cellKey(r, c);
+        if (!cellToRuns.has(k)) cellToRuns.set(k, []);
+        cellToRuns.get(k).push(i);
+      }
+    }
+
+    const groups = [];
+    const swapKeySet = new Set(swapCells.map(([r, c]) => cellKey(r, c)));
+
+    for (let i = 0; i < runs.length; i++) {
+      if (visited[i]) continue;
+      const queue = [i];
+      visited[i] = 1;
+      const compRuns = [];
+      const cellMap = new Map();
+      const hSet = new Set();
+      const vSet = new Set();
+
+      while (queue.length) {
+        const idx = queue.pop();
+        const run = runs[idx];
+        compRuns.push(run);
+        for (const [r, c] of run.cells) {
+          const k = cellKey(r, c);
+          cellMap.set(k, [r, c]);
+          if (run.dir === 'H') hSet.add(k); else vSet.add(k);
+          for (const nb of cellToRuns.get(k)) {
+            if (!visited[nb] && runs[nb].color === run.color) {
+              visited[nb] = 1;
+              queue.push(nb);
+            }
+          }
+        }
+      }
+
+      let maxLen = 0;
+      let longestRun = compRuns[0];
+      for (const run of compRuns) {
+        if (run.len > maxLen) { maxLen = run.len; longestRun = run; }
+      }
+
+      const hasH = hSet.size > 0;
+      const hasV = vSet.size > 0;
+      const intersections = [];
+      for (const k of hSet) if (vSet.has(k)) intersections.push(k);
+
+      let spawnSpecial = '';
+      let spawnColor = compRuns[0].color;
+      if (maxLen >= 6) {
+        spawnSpecial = 'max';
+      } else if (maxLen === 5) {
+        spawnSpecial = 'ultra';
+        spawnColor = -1;
+      } else if (hasH && hasV) {
+        spawnSpecial = 'pro';
+      } else if (maxLen === 4) {
+        spawnSpecial = 'plus';
+      }
+
+      let spawnPos = null;
+      if (spawnSpecial) {
+        let chosenKey = null;
+        for (const k of intersections) if (swapKeySet.has(k)) { chosenKey = k; break; }
+        if (chosenKey === null) {
+          for (const k of cellMap.keys()) if (swapKeySet.has(k)) { chosenKey = k; break; }
+        }
+        if (chosenKey === null && intersections.length > 0) chosenKey = intersections[0];
+        spawnPos = chosenKey !== null ? keyToRC(chosenKey) : longestRun.cells[Math.floor(longestRun.cells.length / 2)];
+      }
+
+      groups.push({
+        color: compRuns[0].color,
+        cells: Array.from(cellMap.values()),
+        maxLen, hasH, hasV, spawnSpecial, spawnColor, spawnPos
+      });
+    }
+
+    return groups;
+  }
+
+  function expandSpecialDetonations(grid, initialKeys, rng = Math.random) {
+    const cleared = new Set(initialKeys);
+    const detonated = new Set();
+    const queue = [];
+    const fxEvents = [];
+
+    const enqueueIfSpecial = (k) => {
+      if (detonated.has(k)) return;
+      const [r, c] = keyToRC(k);
+      const g = grid[r][c];
+      if (g && g.special) {
+        detonated.add(k);
+        queue.push([r, c, g.special, g.color]);
+      }
+    };
+
+    for (const k of initialKeys) enqueueIfSpecial(k);
+
+    const addCell = (r, c) => {
+      if (r < 0 || r >= N || c < 0 || c >= N) return;
+      if (!grid[r][c]) return;
+      const k = cellKey(r, c);
+      cleared.add(k);
+      enqueueIfSpecial(k);
+    };
+
+    while (queue.length) {
+      const [r, c, spec, color] = queue.shift();
+      if (spec === 'plus') {
+        fxEvents.push({ type: 'plus', r, c, color });
+        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) addCell(r + dr, c + dc);
+      } else if (spec === 'pro') {
+        fxEvents.push({ type: 'pro', r, c, color });
+        for (let i = 0; i < N; i++) { addCell(r, i); addCell(i, c); }
+      } else if (spec === 'max') {
+        fxEvents.push({ type: 'max', r, c, color });
+        for (let d = -1; d <= 1; d++) {
+          for (let i = 0; i < N; i++) { addCell(r + d, i); addCell(i, c + d); }
+        }
+      } else if (spec === 'ultra') {
+        const present = [];
+        for (let rr = 0; rr < N; rr++) {
+          for (let cc = 0; cc < N; cc++) {
+            const g = grid[rr][cc];
+            if (g && g.color >= 0 && !cleared.has(cellKey(rr, cc)) && !present.includes(g.color)) {
+              present.push(g.color);
+            }
+          }
+        }
+        const targetColor = present.length ? present[Math.floor(rng() * present.length)] : Math.floor(rng() * COLORS);
+        const targets = [];
+        for (let rr = 0; rr < N; rr++) {
+          for (let cc = 0; cc < N; cc++) {
+            const g = grid[rr][cc];
+            if (g && g.color === targetColor) { targets.push([rr, cc]); addCell(rr, cc); }
+          }
+        }
+        fxEvents.push({ type: 'ultra', r, c, targetColor, targets });
+      }
+    }
+
+    return { cleared, fxEvents };
+  }
+
+  function evaluateSwap(grid, r1, c1, r2, c2) {
+    const a = grid[r1][c1], b = grid[r2][c2];
+    if (!a || !b) return 0;
+    if (a.special === 'ultra' || b.special === 'ultra') {
+      return (a.special === 'ultra' && b.special === 'ultra') ? 100 : 80;
+    }
+    if (a.color === b.color) return 0;
+
+    grid[r1][c1] = b; grid[r2][c2] = a;
+    let best = 0;
+    for (const [r, c] of [[r1, c1], [r2, c2]]) {
+      const col = grid[r][c].color;
+      let h = 1;
+      for (let cc = c - 1; cc >= 0 && grid[r][cc] && grid[r][cc].color === col; cc--) h++;
+      for (let cc = c + 1; cc < N && grid[r][cc] && grid[r][cc].color === col; cc++) h++;
+      let v = 1;
+      for (let rr = r - 1; rr >= 0 && grid[rr][c] && grid[rr][c].color === col; rr--) v++;
+      for (let rr = r + 1; rr < N && grid[rr][c] && grid[rr][c].color === col; rr++) v++;
+      if (h >= 3 || v >= 3) {
+        const w = (h >= 3 && v >= 3) ? 45 : Math.max(h, v) * 10;
+        if (w > best) best = w;
+      }
+    }
+    grid[r1][c1] = a; grid[r2][c2] = b;
+    return best;
+  }
+
+  function findValidMoves(grid) {
+    const moves = [];
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        if (c + 1 < N) {
+          const w = evaluateSwap(grid, r, c, r, c + 1);
+          if (w > 0) moves.push({ r1: r, c1: c, r2: r, c2: c + 1, weight: w });
+        }
+        if (r + 1 < N) {
+          const w = evaluateSwap(grid, r, c, r + 1, c);
+          if (w > 0) moves.push({ r1: r, c1: c, r2: r + 1, c2: c, weight: w });
+        }
+      }
+    }
+    moves.sort((a, b) => b.weight - a.weight);
+    return moves;
+  }
+
+  /* ======================== PROCEDURAL WEB AUDIO ======================== */
+  const SFX = (() => {
+    let ctx = null, master = null, enabled = true, noiseBuf = null;
+
+    function ensure() {
+      if (!enabled) return null;
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        ctx = new AC();
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -14;
+        comp.knee.value = 18;
+        comp.ratio.value = 6;
+        comp.attack.value = 0.004;
+        comp.release.value = 0.16;
+        const outGain = ctx.createGain();
+        outGain.gain.value = 0.92;
+        comp.connect(outGain);
+        outGain.connect(ctx.destination);
+        master = comp;
+
+        noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+        const data = noiseBuf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      }
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      return ctx;
+    }
+
+    function tone(freq, dur, type = 'sine', gain = 0.14, delay = 0, slideTo = null, attack = 0.008) {
+      const c = ensure();
+      if (!c) return;
+      const t0 = c.currentTime + delay;
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t0);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(gain, t0 + attack);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(g); g.connect(master);
+      osc.start(t0); osc.stop(t0 + dur + 0.025);
+    }
+
+    function shimmer(freq, dur, gain = 0.1, delay = 0, detune = 5) {
+      tone(freq - detune, dur, 'triangle', gain * 0.6, delay);
+      tone(freq + detune, dur, 'sine', gain * 0.55, delay);
+      tone(freq * 2, dur * 0.72, 'sine', gain * 0.28, delay + 0.012);
+    }
+
+    function noise(dur, gain = 0.14, delay = 0, freq = 600, slideFreq = null, fltType = 'bandpass', q = 1.2) {
+      const c = ensure();
+      if (!c || !noiseBuf) return;
+      const t0 = c.currentTime + delay;
+      const src = c.createBufferSource();
+      src.buffer = noiseBuf;
+      const flt = c.createBiquadFilter();
+      flt.type = fltType;
+      flt.frequency.setValueAtTime(freq, t0);
+      if (slideFreq) flt.frequency.exponentialRampToValueAtTime(Math.max(40, slideFreq), t0 + dur);
+      flt.Q.value = q;
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(gain, t0 + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.connect(flt); flt.connect(g); g.connect(master);
+      src.start(t0, Math.random() * 0.2, dur + 0.02);
+    }
+
+    const SCALE = [523.25, 587.33, 659.25, 739.99, 783.99, 880.0, 987.77, 1046.5, 1174.66, 1318.51, 1567.98];
+
+    return {
+      setEnabled(v) { enabled = !!v; },
+      isEnabled() { return enabled; },
+      select() { tone(820, 0.05, 'triangle', 0.06, 0, 1080, 0.004); },
+      swap() {
+        tone(460, 0.07, 'sine', 0.065, 0, 640, 0.004);
+        tone(920, 0.045, 'triangle', 0.03, 0.01, 1180, 0.004);
+      },
+      invalid() {
+        tone(210, 0.085, 'sawtooth', 0.055, 0, 160);
+        tone(160, 0.11, 'sawtooth', 0.05, 0.075, 122);
+      },
+      match(cascade = 1) {
+        const f = SCALE[Math.min(SCALE.length - 1, Math.max(0, cascade - 1))];
+        tone(f, 0.24, 'triangle', 0.13, 0, null, 0.004);
+        tone(f * 1.5, 0.18, 'sine', 0.065, 0.022);
+        tone(f * 2, 0.14, 'sine', 0.045, 0.038);
+      },
+      tierCreate(kind = 'plus') {
+        // Cash-register / subscription upgrade synth chime
+        const notes = kind === 'max'
+          ? [659.25, 987.77, 1318.51, 1760, 2093]
+          : kind === 'ultra'
+            ? [587.33, 880, 1174.66, 1567.98]
+            : [880, 1318.51, 1760];
+        notes.forEach((f, i) => shimmer(f, 0.24, 0.095, i * 0.038, 4));
+      },
+      plus() {
+        // $20/mo Plus thermal burst: crisp coin-ping + punchy bass boom + sizzle
+        tone(1760, 0.11, 'sine', 0.09, 0, 2093, 0.003);
+        tone(165, 0.36, 'sine', 0.28, 0.01, 34, 0.004);
+        tone(118, 0.28, 'sawtooth', 0.15, 0.01, 38, 0.005);
+        noise(0.38, 0.27, 0.01, 950, 110, 'lowpass', 1.4);
+        noise(0.16, 0.11, 0.05, 3400, 1800, 'bandpass', 2.4);
+      },
+      pro() {
+        // $200/mo Pro deep-research twin laser scan + electric crackle
+        tone(2200, 0.34, 'sawtooth', 0.09, 0, 360, 0.004);
+        tone(1080, 0.36, 'square', 0.065, 0.01, 2160, 0.006);
+        tone(180, 0.24, 'triangle', 0.16, 0, 56, 0.005);
+        noise(0.32, 0.16, 0, 2800, 900, 'bandpass', 1.8);
+        shimmer(1318.51, 0.36, 0.1, 0.04, 7);
+        shimmer(1975.53, 0.32, 0.075, 0.08, 9);
+      },
+      ultra() {
+        // Ultra acquisition lightning sweep + iridescent chord
+        tone(90, 0.52, 'sine', 0.22, 0, 50, 0.015);
+        [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98, 2093.0].forEach((f, i) => {
+          shimmer(f, 0.42, 0.09, i * 0.036, 6);
+        });
+        for (let i = 0; i < 4; i++) noise(0.14, 0.13, i * 0.065, 2200 + i * 450, 1100, 'bandpass', 2.2);
+      },
+      max() {
+        // AGI Max cluster meltdown: vacuum inhale -> seismic drop -> celestial chord
+        tone(65, 0.065, 'sine', 0.14, 0, 195, 0.008);
+        tone(150, 0.68, 'sine', 0.32, 0.055, 26, 0.005);
+        tone(95, 0.58, 'sawtooth', 0.18, 0.055, 28, 0.006);
+        noise(0.62, 0.3, 0.05, 1400, 120, 'lowpass', 1.1);
+        noise(0.42, 0.18, 0.06, 3200, 700, 'bandpass', 1.6);
+        [523.25, 659.25, 783.99, 1046.5, 1318.51, 1975.53].forEach((f, i) => {
+          shimmer(f, 0.62, 0.085, 0.06 + i * 0.035, 8);
+        });
+      },
+      levelUp() {
+        [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((f, i) => shimmer(f, 0.44, 0.105, i * 0.07, 5));
+      },
+      gameOver() {
+        [440, 392, 349.23, 293.66].forEach((f, i) => tone(f, 0.36, 'triangle', 0.095, i * 0.14));
+      }
+    };
+  })();
+
+  /* ======================== OFFSCREEN AI SILICON CHIP SPRITES ======================== */
+  let spriteSize = 0;
+  let chipSprites = [];
+
+  function drawAILogo(ctx, idx, cx, cy, r) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    const b = BRANDS[idx];
+    const ink = idx === 2 ? '#1f1103' : idx === 6 ? '#0f172a' : '#ffffff';
+    ctx.fillStyle = ink;
+    ctx.strokeStyle = ink;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    if (!b.darkInk) {
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.36)';
+      ctx.shadowBlur = r * 0.22;
+      ctx.shadowOffsetY = r * 0.06;
+    }
+
+    if (idx === 0) {
+      // Grok (xAI): Crescent cosmic ring + ascending diagonal slash
+      const rr = r * 0.44;
+      ctx.lineWidth = r * 0.145;
+      ctx.beginPath();
+      ctx.arc(-r * 0.04, r * 0.04, rr, 0.35, Math.PI * 1.62);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.56, r * 0.45);
+      ctx.quadraticCurveTo(-r * 0.02, r * 0.02, r * 0.58, -r * 0.54);
+      ctx.lineTo(r * 0.35, -r * 0.06);
+      ctx.quadraticCurveTo(r * 0.06, r * 0.1, -r * 0.37, r * 0.54);
+      ctx.closePath();
+      ctx.fill();
+    } else if (idx === 1) {
+      // Anthropic (Claude): 10-ray organic starburst spark
+      const rays = 10;
+      for (let i = 0; i < rays; i++) {
+        const a = (i * Math.PI * 2) / rays - Math.PI / 2 + (i % 2 ? 0.06 : -0.04);
+        const len = r * (i % 2 === 0 ? 0.64 : 0.49);
+        const w0 = r * 0.056;
+        const w1 = r * 0.098;
+        ctx.save();
+        ctx.rotate(a);
+        ctx.beginPath();
+        ctx.moveTo(-w0, -r * 0.08);
+        ctx.lineTo(-w1 * 0.55, -len);
+        ctx.arc(0, -len, w1 * 0.55, Math.PI, 0);
+        ctx.lineTo(w0, -r * 0.08);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.14, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (idx === 2) {
+      // Hugging Face: Cheerful minimalist face + twin hugging palms
+      ctx.lineWidth = r * 0.105;
+      ctx.beginPath();
+      ctx.arc(0, -r * 0.02, r * 0.48, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.lineWidth = r * 0.1;
+      for (const s of [-1, 1]) {
+        ctx.beginPath();
+        ctx.arc(s * r * 0.17, -r * 0.12, r * 0.088, Math.PI * 1.15, Math.PI * 1.85);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.arc(0, -r * 0.02, r * 0.25, 0.22 * Math.PI, 0.78 * Math.PI);
+      ctx.stroke();
+      for (const s of [-1, 1]) {
+        ctx.beginPath();
+        ctx.ellipse(s * r * 0.39, r * 0.28, r * 0.135, r * 0.18, s * -0.45, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (idx === 3) {
+      // NVIDIA: Sweeping almond eye + clockwise spiral
+      ctx.lineWidth = r * 0.115;
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.6, 0);
+      ctx.quadraticCurveTo(0, -r * 0.5, r * 0.6, 0);
+      ctx.quadraticCurveTo(0, r * 0.5, -r * 0.6, 0);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.lineWidth = r * 0.11;
+      ctx.beginPath();
+      for (let i = 0; i <= 28; i++) {
+        const t = i / 28;
+        const ang = -Math.PI * 0.85 + t * Math.PI * 2.55;
+        const rad = r * (0.36 * (1 - t * 0.82));
+        const px = Math.cos(ang) * rad * 1.14;
+        const py = Math.sin(ang) * rad * 0.86;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    } else if (idx === 4) {
+      // DeepSeek: Stylized whale silhouette with sweeping flukes
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.54, r * 0.12);
+      ctx.bezierCurveTo(-r * 0.58, -r * 0.4, -r * 0.02, -r * 0.5, r * 0.23, -r * 0.12);
+      ctx.quadraticCurveTo(r * 0.38, -r * 0.26, r * 0.54, -r * 0.46);
+      ctx.quadraticCurveTo(r * 0.56, -r * 0.18, r * 0.44, -r * 0.04);
+      ctx.quadraticCurveTo(r * 0.6, -r * 0.06, r * 0.64, r * 0.15);
+      ctx.quadraticCurveTo(r * 0.4, r * 0.19, r * 0.27, r * 0.12);
+      ctx.bezierCurveTo(r * 0.08, r * 0.44, -r * 0.4, r * 0.42, -r * 0.54, r * 0.12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.save();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#1d4ed8';
+      ctx.beginPath();
+      ctx.arc(-r * 0.26, r * 0.04, r * 0.075, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    } else if (idx === 5) {
+      // Gemini: 4-point concave sparkle star + companion glint
+      const s = r * 0.62;
+      ctx.beginPath();
+      ctx.moveTo(0, -s); ctx.quadraticCurveTo(0, 0, s, 0);
+      ctx.quadraticCurveTo(0, 0, 0, s); ctx.quadraticCurveTo(0, 0, -s, 0);
+      ctx.quadraticCurveTo(0, 0, 0, -s);
+      ctx.closePath();
+      ctx.fill();
+      const sx = r * 0.4, sy = -r * 0.36, ss = r * 0.18;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - ss); ctx.quadraticCurveTo(sx, sy, sx + ss, sy);
+      ctx.quadraticCurveTo(sx, sy, sx, sy + ss); ctx.quadraticCurveTo(sx, sy, sx - ss, sy);
+      ctx.quadraticCurveTo(sx, sy, sx, sy - ss);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      // OpenAI: 6-petal interwoven blossom knot
+      ctx.lineWidth = r * 0.12;
+      const loopR = r * 0.27;
+      const dist = r * 0.24;
+      for (let i = 0; i < 6; i++) {
+        ctx.save();
+        ctx.rotate((i * Math.PI) / 3);
+        ctx.beginPath();
+        ctx.arc(0, -dist, loopR, -Math.PI * 0.88, Math.PI * 0.22);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    ctx.restore();
+  }
+
+  /**
+   * Render a sleek AI Silicon App-Chip tile (zero gem facets!).
+   * Rounded squircle housing + subtle circuit micro-pins + glossy top bevel + crisp logo.
+   */
+  function renderChipSprite(idx, px) {
+    const c = document.createElement('canvas');
+    c.width = px;
+    c.height = px;
+    const ctx = c.getContext('2d');
+    const b = BRANDS[idx];
+    const pad = px * 0.095;
+    const w = px - pad * 2;
+    const rad = px * 0.22;
+
+    // Soft elevation shadow
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+    ctx.shadowBlur = px * 0.1;
+    ctx.shadowOffsetY = px * 0.04;
+    ctx.fillStyle = b.bottom;
+    ctx.beginPath();
+    ctx.roundRect(pad, pad, w, w, rad);
+    ctx.fill();
+    ctx.restore();
+
+    // Subtle silicon chip micro-pins on outer perimeter
+    ctx.save();
+    ctx.fillStyle = 'rgba(203, 213, 225, 0.28)';
+    const pinW = Math.max(2, px * 0.045);
+    const pinL = Math.max(2, px * 0.042);
+    for (const off of [0.34, 0.5, 0.66]) {
+      const p = px * off - pinW * 0.5;
+      ctx.fillRect(p, pad - pinL * 0.8, pinW, pinL);
+      ctx.fillRect(p, px - pad - pinL * 0.2, pinW, pinL);
+      ctx.fillRect(pad - pinL * 0.8, p, pinL, pinW);
+      ctx.fillRect(px - pad - pinL * 0.2, p, pinL, pinW);
+    }
+    ctx.restore();
+
+    // Anodized chip body gradient
+    const bodyGrad = ctx.createLinearGradient(pad, pad, pad + w, pad + w);
+    bodyGrad.addColorStop(0, b.top);
+    bodyGrad.addColorStop(0.5, b.main);
+    bodyGrad.addColorStop(1, b.bottom);
+    ctx.fillStyle = bodyGrad;
+    ctx.beginPath();
+    ctx.roundRect(pad, pad, w, w, rad);
+    ctx.fill();
+
+    // Subtle matte top glass reflection strip (app-icon finish, not gem facets)
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(pad, pad, w, w, rad);
+    ctx.clip();
+    const gloss = ctx.createLinearGradient(0, pad, 0, pad + w * 0.55);
+    gloss.addColorStop(0, 'rgba(255, 255, 255, 0.34)');
+    gloss.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = gloss;
+    ctx.fillRect(pad, pad, w, w * 0.55);
+
+    // Subtle inner silicon circuit bezel line
+    ctx.strokeStyle = b.darkInk ? 'rgba(15, 23, 42, 0.12)' : 'rgba(255, 255, 255, 0.16)';
+    ctx.lineWidth = Math.max(1, px * 0.014);
+    ctx.beginPath();
+    ctx.roundRect(pad + px * 0.055, pad + px * 0.055, w - px * 0.11, w - px * 0.11, rad * 0.68);
+    ctx.stroke();
+    ctx.restore();
+
+    // Crisp specular edge border
+    ctx.strokeStyle = b.darkInk ? 'rgba(255, 255, 255, 0.55)' : 'rgba(255, 255, 255, 0.34)';
+    ctx.lineWidth = Math.max(1, px * 0.02);
+    ctx.beginPath();
+    ctx.roundRect(pad + 0.5, pad + 0.5, w - 1, w - 1, rad);
+    ctx.stroke();
+
+    // Tiny active LED dot at top-right corner of chip
+    ctx.fillStyle = b.darkInk ? 'rgba(15, 23, 42, 0.32)' : 'rgba(255, 255, 255, 0.55)';
+    ctx.beginPath();
+    ctx.arc(px - pad - px * 0.13, pad + px * 0.13, Math.max(1.5, px * 0.022), 0, Math.PI * 2);
+    ctx.fill();
+
+    // Bold centered brand logo
+    drawAILogo(ctx, idx, px * 0.5, px * 0.5, px * 0.33);
+
+    return c;
+  }
+
+  function rebuildSprites(px) {
+    const clamped = Math.max(48, Math.min(256, Math.round(px)));
+    if (clamped === spriteSize && chipSprites.length === COLORS) return;
+    spriteSize = clamped;
+    chipSprites = [];
+    for (let i = 0; i < COLORS; i++) chipSprites.push(renderChipSprite(i, clamped));
+  }
+
+  /* ======================== GAME CONTROLLER & RENDERER ======================== */
+  const canvas = document.getElementById('board');
+  const ctx = canvas.getContext('2d', { alpha: false });
+
+  const ui = {
+    score: document.getElementById('score-val'),
+    bill: document.getElementById('bill-val'),
+    best: document.getElementById('best-score'),
+    level: document.getElementById('level-label'),
+    levelPts: document.getElementById('level-pts'),
+    progress: document.getElementById('progress-fill'),
+    cascade: document.getElementById('stat-cascade'),
+    specials: document.getElementById('stat-specials'),
+    overlay: document.getElementById('gameover-overlay'),
+    goScore: document.getElementById('go-score'),
+    goLevel: document.getElementById('go-level'),
+    goCascade: document.getElementById('go-cascade'),
+    goSpecials: document.getElementById('go-specials'),
+    hoverDot: document.getElementById('hover-dot'),
+    hoverText: document.getElementById('hover-text')
+  };
+
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let boardPx = 560;
+  let cellPx = 70;
+
+  let nextId = 1;
+  let grid = [];
+  let state = 'idle';
+  let stateTimer = 0;
+  let swapData = null;
+  let popData = null;
+  let pendingSwap = null;
+
+  let selected = null;
+  let dragStart = null;
+  let hoverCell = null;
+
+  let score = 0;
+  let displayScore = 0;
+  let bestScore = parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0;
+  let level = 1;
+  let levelProgress = 0;
+  let cascade = 0;
+  let maxCascade = 0;
+  let specialsCreated = 0;
+  let tierCounts = { plus: 0, pro: 0, ultra: 0, max: 0 };
+  let brandCleared = new Array(COLORS).fill(0);
+  let movesCount = 0;
+  let invoiceId = '';
+
+  let idleTimer = 0;
+  let hintMove = null;
+  let shakeMag = 0;
+  let levelFlash = 0;
+  let flashAlpha = 0;
+  let flashColor = '#ffffff';
+  let nowSec = 0;
+
+  const MAX_PARTICLES = 280;
+  const particles = [];
+  const flares = [];
+  const beams = [];
+  const rings = [];
+  const bolts = [];
+  const popups = [];
+
+  function makeChip(color, r, c, special = '') {
+    return { id: nextId++, color, special, x: c, y: r, vy: 0, scale: 1, alpha: 1, bounce: 0, popIn: 0 };
+  }
+
+  function createInitialBoard() {
+    for (let attempt = 0; attempt < 30; attempt++) {
+      const g = Array.from({ length: N }, () => Array(N).fill(null));
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          const banned = new Set();
+          if (c >= 2 && g[r][c - 1].color === g[r][c - 2].color) banned.add(g[r][c - 1].color);
+          if (r >= 2 && g[r - 1][c].color === g[r - 2][c].color) banned.add(g[r - 1][c].color);
+          const choices = [];
+          for (let col = 0; col < COLORS; col++) if (!banned.has(col)) choices.push(col);
+          const chip = makeChip(choices[Math.floor(Math.random() * choices.length)], r, c);
+          chip.popIn = 0.5;
+          g[r][c] = chip;
+        }
+      }
+      if (findValidMoves(g).length > 0) return g;
+    }
+    return Array.from({ length: N }, (_, r) =>
+      Array.from({ length: N }, (_, c) => makeChip((r * 2 + c) % COLORS, r, c))
+    );
+  }
+
+  function formatNum(n) { return Math.round(n).toLocaleString('en-US'); }
+
+  function updateHUD(immediate = false) {
+    if (immediate) displayScore = score;
+    ui.score.textContent = formatNum(displayScore);
+    ui.bill.textContent = `$${(displayScore * 0.015).toFixed(2)}`;
+    if (score > bestScore) {
+      bestScore = score;
+      try { localStorage.setItem(BEST_KEY, String(bestScore)); } catch {}
+    }
+    ui.best.textContent = formatNum(bestScore);
+
+    const target = levelTarget(level);
+    ui.level.textContent = formatLevel(level);
+    ui.levelPts.textContent = `${formatNum(Math.min(levelProgress, target))} / ${formatNum(target)}`;
+    ui.progress.style.width = `${Math.min(100, (levelProgress / target) * 100).toFixed(1)}%`;
+    ui.cascade.textContent = `${maxCascade}×`;
+    ui.specials.textContent = String(specialsCreated);
+  }
+
+  function addScore(pts, popupR = null, popupC = null, color = '#ffffff') {
+    score += pts;
+    levelProgress += pts;
+    if (popupR !== null && popupC !== null) {
+      popups.push({
+        x: popupC + 0.5, y: popupR + 0.5,
+        text: `+${formatNum(pts)}`,
+        color, life: 0.78, maxLife: 0.78, big: pts >= 400
+      });
+    }
+    let leveledUp = false;
+    while (levelProgress >= levelTarget(level)) {
+      levelProgress -= levelTarget(level);
+      level++;
+      leveledUp = true;
+    }
+    if (leveledUp) {
+      levelFlash = 1.0;
+      SFX.levelUp();
+      pushBanner(`TIER UP!  ${formatLevel(level)}`, '#fde047', N * 0.24, 1.4);
+    }
+    updateHUD();
+  }
+
+  function pushBanner(text, color, yPref = N * 0.42, life = 1.15) {
+    let y = yPref;
+    for (const p of popups) {
+      if (p.banner && Math.abs(p.y - y) < 0.72) y += 0.78;
+    }
+    popups.push({ x: N * 0.5, y: Math.min(N - 1.2, y), text, color, life, maxLife: life, banner: true });
+  }
+
+  function triggerFlash(color, alpha) {
+    if (alpha >= flashAlpha) { flashColor = color; flashAlpha = Math.min(0.28, alpha); }
+  }
+
+  function spawnBurst(r, c, colorIdx, count = 10, power = 1, customColor = null) {
+    const col = customColor || (colorIdx >= 0 ? BRANDS[colorIdx].main : '#e0f2fe');
+    const lit = customColor ? '#ffffff' : (colorIdx >= 0 ? BRANDS[colorIdx].edge : '#ffffff');
+    for (let i = 0; i < count; i++) {
+      if (particles.length >= MAX_PARTICLES) particles.shift();
+      const a = Math.random() * Math.PI * 2;
+      const spd = (1.5 + Math.random() * 4.8) * power;
+      const maxLife = 0.36 + Math.random() * 0.34;
+      particles.push({
+        x: c + 0.5, y: r + 0.5,
+        vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 0.7,
+        size: (0.052 + Math.random() * 0.085) * power,
+        color: i % 3 === 0 ? lit : col,
+        life: maxLife, maxLife, grav: 8.5,
+        shape: i % 3 // 0: micro-square bit, 1: glowing orb, 2: streak spark
+      });
+    }
+  }
+
+  function emitFXEvents(fxEvents) {
+    let pPlus = false, pPro = false, pUltra = false, pMax = false;
+    for (const ev of fxEvents) {
+      if (tierCounts[ev.type] !== undefined) tierCounts[ev.type]++;
+      const col = ev.color >= 0 ? BRANDS[ev.color].main : '#c084fc';
+      const lit = ev.color >= 0 ? BRANDS[ev.color].edge : '#f5d0fe';
+      if (ev.type === 'plus') {
+        if (flares.length < 6) flares.push({ x: ev.c + 0.5, y: ev.r + 0.5, maxR: 2.35, inner: '#fef9c3', mid: '#f97316', outer: 'rgba(220,38,38,0)', life: 0.42, maxLife: 0.42 });
+        rings.push({ x: ev.c + 0.5, y: ev.r + 0.5, maxR: 2.3, color: '#fef08a', width: 9, life: 0.34, maxLife: 0.34 });
+        rings.push({ x: ev.c + 0.5, y: ev.r + 0.5, maxR: 2.9, color: '#f97316', width: 6, life: 0.46, maxLife: 0.46 });
+        spawnBurst(ev.r, ev.c, ev.color, 26, 1.55, '#fb923c');
+        spawnBurst(ev.r, ev.c, ev.color, 12, 1.85, '#fef08a');
+        triggerFlash('#fb923c', 0.12);
+        shakeMag = Math.max(shakeMag, 8.5);
+        if (!pPlus) {
+          popups.push({ x: ev.c + 0.5, y: Math.max(1, ev.r + 0.1), text: 'PLUS $20!', color: '#fde047', life: 0.9, maxLife: 0.9, big: true });
+          SFX.plus(); pPlus = true;
+        }
+      } else if (ev.type === 'pro') {
+        beams.push({ r: ev.r, c: ev.c, width: 1, color: '#38bdf8', lit: '#e0f2fe', life: 0.48, maxLife: 0.48, seed: Math.random() * 100 });
+        if (flares.length < 6) flares.push({ x: ev.c + 0.5, y: ev.r + 0.5, maxR: 1.85, inner: '#ffffff', mid: '#38bdf8', outer: 'rgba(56,189,248,0)', life: 0.36, maxLife: 0.36 });
+        rings.push({ x: ev.c + 0.5, y: ev.r + 0.5, maxR: 2.2, color: '#e0f2fe', width: 7, life: 0.38, maxLife: 0.38 });
+        for (let i = 0; i < N; i += 2) {
+          spawnBurst(ev.r, i, ev.color, 4, 1.15, '#bae6fd');
+          spawnBurst(i, ev.c, ev.color, 4, 1.15, lit);
+        }
+        triggerFlash('#7dd3fc', 0.14);
+        shakeMag = Math.max(shakeMag, 10);
+        if (!pPro) {
+          popups.push({ x: ev.c + 0.5, y: Math.max(1, ev.r + 0.1), text: 'PRO $200!', color: '#7dd3fc', life: 0.95, maxLife: 0.95, big: true });
+          SFX.pro(); pPro = true;
+        }
+      } else if (ev.type === 'max') {
+        beams.push({ r: ev.r, c: ev.c, width: 3, color: '#f59e0b', lit: '#fef08a', life: 0.64, maxLife: 0.64, seed: Math.random() * 100 });
+        if (flares.length < 6) flares.push({ x: ev.c + 0.5, y: ev.r + 0.5, maxR: 3.6, inner: '#ffffff', mid: '#fde047', outer: 'rgba(244,63,94,0)', life: 0.52, maxLife: 0.52 });
+        rings.push({ x: ev.c + 0.5, y: ev.r + 0.5, maxR: 3.4, color: '#ffffff', width: 10, life: 0.4, maxLife: 0.4 });
+        rings.push({ x: ev.c + 0.5, y: ev.r + 0.5, maxR: 5.0, color: '#fde047', width: 8, life: 0.54, maxLife: 0.54 });
+        rings.push({ x: ev.c + 0.5, y: ev.r + 0.5, maxR: 6.2, color: '#f43f5e', width: 5, life: 0.66, maxLife: 0.66 });
+        spawnBurst(ev.r, ev.c, ev.color, 36, 2.2, '#fef08a');
+        spawnBurst(ev.r, ev.c, ev.color, 22, 1.75, '#f43f5e');
+        triggerFlash('#fef9c3', 0.25);
+        shakeMag = Math.max(shakeMag, 16);
+        if (!pMax) {
+          pushBanner('CLUSTER MELTDOWN!', '#fef08a', N * 0.44, 1.15);
+          SFX.max(); pMax = true;
+        }
+      } else if (ev.type === 'ultra') {
+        const boltColor = ev.targetColor >= 0 ? BRANDS[ev.targetColor].main : '#e879f9';
+        const boltLit = ev.targetColor >= 0 ? BRANDS[ev.targetColor].edge : '#ffffff';
+        if (flares.length < 6) flares.push({ x: ev.c + 0.5, y: ev.r + 0.5, maxR: 2.3, inner: '#ffffff', mid: boltColor, outer: 'rgba(168,85,247,0)', life: 0.48, maxLife: 0.48 });
+        rings.push({ x: ev.c + 0.5, y: ev.r + 0.5, maxR: 3.2, color: boltLit, width: 8, life: 0.48, maxLife: 0.48 });
+        rings.push({ x: ev.c + 0.5, y: ev.r + 0.5, maxR: 4.5, color: boltColor, width: 5, life: 0.58, maxLife: 0.58 });
+        for (const [tr, tc] of ev.targets) {
+          bolts.push({
+            x1: ev.c + 0.5, y1: ev.r + 0.5, x2: tc + 0.5, y2: tr + 0.5,
+            color: boltColor, lit: boltLit, life: 0.46, maxLife: 0.46, seed: Math.random() * 100
+          });
+          rings.push({ x: tc + 0.5, y: tr + 0.5, maxR: 0.95, color: boltLit, width: 4, life: 0.34, maxLife: 0.34 });
+          spawnBurst(tr, tc, ev.targetColor, 6, 1.2, boltLit);
+        }
+        triggerFlash(boltLit, 0.18);
+        shakeMag = Math.max(shakeMag, 12);
+        if (!pUltra) {
+          const label = ev.targetColor >= 0 ? `${BRANDS[ev.targetColor].brand.toUpperCase()} ACQUIRED!` : 'AGI MONOPOLY!';
+          pushBanner(label, '#f0abfc', N * 0.42, 1.1);
+          SFX.ultra(); pUltra = true;
+        }
+      }
+    }
+  }
+
+  function startNewGame() {
+    grid = createInitialBoard();
+    state = 'idle'; stateTimer = 0; swapData = null; popData = null; pendingSwap = null;
+    selected = null; dragStart = null;
+    score = 0; displayScore = 0; level = 1; levelProgress = 0;
+    cascade = 0; maxCascade = 0; specialsCreated = 0;
+    tierCounts = { plus: 0, pro: 0, ultra: 0, max: 0 };
+    brandCleared = new Array(COLORS).fill(0);
+    movesCount = 0;
+    invoiceId = 'TB-' + Math.floor(0x1000 + Math.random() * 0xefff).toString(16).toUpperCase();
+    idleTimer = 0; hintMove = null; shakeMag = 0; levelFlash = 0; flashAlpha = 0;
+    particles.length = 0; flares.length = 0; beams.length = 0; rings.length = 0; bolts.length = 0; popups.length = 0;
+    ui.overlay.classList.remove('visible');
+    updateHUD(true);
+    updateHoverBar();
+  }
+
+  function attemptSwap(r1, c1, r2, c2) {
+    if (r1 < 0 || r1 >= N || c1 < 0 || c1 >= N || r2 < 0 || r2 >= N || c2 < 0 || c2 >= N) return;
+    if (Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1) return;
+    if (state !== 'idle') {
+      if (state !== 'gameover') pendingSwap = { r1, c1, r2, c2 };
+      return;
+    }
+    const a = grid[r1][c1], b = grid[r2][c2];
+    if (!a || !b) return;
+    selected = null; hintMove = null; idleTimer = 0; cascade = 0;
+    grid[r1][c1] = b; grid[r2][c2] = a;
+    swapData = { r1, c1, r2, c2, a, b, dur: 0.135 };
+    state = 'swap'; stateTimer = 0;
+    SFX.swap();
+  }
+
+  function beginPopWave(clearedKeys, newSpawns, fxEvents, pts, focusR, focusC) {
+    emitFXEvents(fxEvents);
+    for (const k of clearedKeys) {
+      const [r, c] = keyToRC(k);
+      const g = grid[r][c];
+      if (g) {
+        if (g.color >= 0 && g.color < COLORS) brandCleared[g.color]++;
+        spawnBurst(r, c, g.color, 7, 1);
+      }
+    }
+    if (newSpawns.size > 0) {
+      specialsCreated += newSpawns.size;
+      let highestKind = 'plus';
+      const rank = { plus: 1, pro: 2, ultra: 3, max: 4 };
+      for (const [k, sp] of newSpawns.entries()) {
+        const [sr, sc] = keyToRC(k);
+        if (rank[sp.special] > rank[highestKind]) highestKind = sp.special;
+        const ringCol = sp.special === 'plus' ? '#fb923c'
+          : sp.special === 'pro' ? '#38bdf8'
+          : sp.special === 'ultra' ? '#e879f9' : '#fef08a';
+        rings.push({ x: sc + 0.5, y: sr + 0.5, maxR: 1.45, color: ringCol, width: 6, life: 0.38, maxLife: 0.38 });
+        if (flares.length < 6) flares.push({ x: sc + 0.5, y: sr + 0.5, maxR: 1.2, inner: '#ffffff', mid: ringCol, outer: 'rgba(0,0,0,0)', life: 0.32, maxLife: 0.32 });
+      }
+      SFX.tierCreate(highestKind);
+    }
+    if (pts > 0) addScore(pts, focusR, focusC);
+    popData = { keys: clearedKeys, spawns: newSpawns, dur: 0.145 };
+    state = 'pop'; stateTimer = 0;
+  }
+
+  function triggerUltraSwap(r1, c1, r2, c2, a, b) {
+    cascade = 1;
+    if (cascade > maxCascade) maxCascade = cascade;
+    const initKeys = new Set([cellKey(r1, c1), cellKey(r2, c2)]);
+    const fxEvents = [];
+    const aU = a.special === 'ultra', bU = b.special === 'ultra';
+
+    if (aU && bU) {
+      const targets = [];
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { initKeys.add(cellKey(r, c)); targets.push([r, c]); }
+      fxEvents.push({ type: 'max', r: r1, c: c1, color: -1 });
+      fxEvents.push({ type: 'ultra', r: r2, c: c2, targetColor: -1, targets });
+      const { cleared, fxEvents: chainFx } = expandSpecialDetonations(grid, initKeys);
+      beginPopWave(cleared, new Map(), fxEvents.concat(chainFx), (1500 + cleared.size * 60) * level, 3.5, 3.5);
+      return;
+    }
+
+    const ultraPos = aU ? [r2, c2] : [r1, c1];
+    const other = aU ? b : a;
+    const targetColor = other.color;
+    const upgradeSpecial = (other.special && other.special !== 'ultra') ? other.special : '';
+    const targets = [];
+
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const g = grid[r][c];
+        if (g && g.color === targetColor) {
+          if (upgradeSpecial && !g.special) g.special = upgradeSpecial;
+          initKeys.add(cellKey(r, c));
+          targets.push([r, c]);
+        }
+      }
+    }
+
+    fxEvents.push({ type: 'ultra', r: ultraPos[0], c: ultraPos[1], targetColor, targets });
+    const ultraChip = grid[ultraPos[0]][ultraPos[1]];
+    if (ultraChip) ultraChip.special = '';
+
+    const { cleared, fxEvents: chainFx } = expandSpecialDetonations(grid, initKeys);
+    beginPopWave(cleared, new Map(), fxEvents.concat(chainFx), (500 + cleared.size * 50) * level, ultraPos[0], ultraPos[1]);
+  }
+
+  function resolveMatches(swapCells = []) {
+    const groups = analyzeMatches(grid, swapCells);
+    if (groups.length === 0) return false;
+
+    cascade++;
+    if (cascade > maxCascade) maxCascade = cascade;
+
+    const initialKeys = new Set();
+    const newSpawns = new Map();
+    let basePts = 0, sumR = 0, sumC = 0, count = 0;
+
+    for (const grp of groups) {
+      for (const [r, c] of grp.cells) { initialKeys.add(cellKey(r, c)); sumR += r; sumC += c; count++; }
+      if (grp.maxLen >= 6) basePts += 250;
+      else if (grp.maxLen === 5 || (grp.hasH && grp.hasV)) basePts += 150;
+      else if (grp.maxLen === 4) basePts += 100;
+      else basePts += 50;
+
+      if (grp.spawnSpecial && grp.spawnPos) {
+        newSpawns.set(cellKey(grp.spawnPos[0], grp.spawnPos[1]), { color: grp.spawnColor, special: grp.spawnSpecial });
+      }
+    }
+
+    const { cleared, fxEvents } = expandSpecialDetonations(grid, initialKeys);
+
+    let bonusPts = 0;
+    for (const ev of fxEvents) {
+      if (ev.type === 'plus') bonusPts += 150;
+      else if (ev.type === 'pro') bonusPts += 250;
+      else if (ev.type === 'ultra') bonusPts += 500;
+      else if (ev.type === 'max') bonusPts += 1000;
+    }
+
+    const totalPts = (basePts * cascade + bonusPts) * level;
+    SFX.match(cascade);
+
+    if (cascade >= 2) {
+      const word = CALLOUTS[Math.min(CALLOUTS.length - 1, cascade)];
+      if (word) {
+        popups.push({
+          x: sumC / Math.max(1, count) + 0.5,
+          y: Math.max(1.2, sumR / Math.max(1, count) - 0.15),
+          text: word,
+          color: cascade >= 4 ? '#f472b6' : '#7dd3fc',
+          life: 0.95, maxLife: 0.95, big: true
+        });
+      }
+    }
+
+    beginPopWave(cleared, newSpawns, fxEvents, totalPts, sumR / Math.max(1, count), sumC / Math.max(1, count));
+    return true;
+  }
+
+  function applyClearAndFall() {
+    const { keys, spawns } = popData;
+    for (const k of keys) {
+      const [r, c] = keyToRC(k);
+      if (spawns.has(k)) {
+        const sp = spawns.get(k);
+        const ng = makeChip(sp.color, r, c, sp.special);
+        ng.popIn = 1.0;
+        grid[r][c] = ng;
+      } else {
+        grid[r][c] = null;
+      }
+    }
+
+    for (let c = 0; c < N; c++) {
+      let writeR = N - 1;
+      for (let r = N - 1; r >= 0; r--) {
+        if (grid[r][c]) {
+          const g = grid[r][c];
+          if (writeR !== r) { grid[writeR][c] = g; grid[r][c] = null; g.vy = Math.max(g.vy, 1.5); }
+          writeR--;
+        }
+      }
+      let spawnIdx = 0;
+      for (let r = writeR; r >= 0; r--) {
+        const g = makeChip(Math.floor(Math.random() * COLORS), r, c);
+        g.y = -1 - spawnIdx * 1.08;
+        g.vy = 2.5;
+        grid[r][c] = g;
+        spawnIdx++;
+      }
+    }
+
+    popData = null; state = 'fall'; stateTimer = 0;
+  }
+
+  function enterIdleOrGameOver() {
+    if (findValidMoves(grid).length === 0) {
+      state = 'gameover'; pendingSwap = null;
+      SFX.gameOver();
+      ui.goScore.textContent = formatNum(score);
+      ui.goLevel.textContent = formatLevel(level);
+      ui.goCascade.textContent = `${maxCascade}×`;
+      ui.goSpecials.textContent = String(specialsCreated);
+      ui.overlay.classList.add('visible');
+      return;
+    }
+    state = 'idle'; stateTimer = 0; idleTimer = 0;
+    if (pendingSwap) {
+      const next = pendingSwap; pendingSwap = null;
+      attemptSwap(next.r1, next.c1, next.r2, next.c2);
+    }
+  }
+
+  /* ======================== UPDATE LOOP ======================== */
+  function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+  function update(dt) {
+    nowSec += dt;
+
+    if (displayScore < score) {
+      const diff = score - displayScore;
+      displayScore += Math.max(diff * Math.min(1, dt * 14), Math.min(diff, 25));
+      if (score - displayScore < 1) displayScore = score;
+      ui.score.textContent = formatNum(displayScore);
+      ui.bill.textContent = `$${(displayScore * 0.015).toFixed(2)}`;
+    }
+
+    if (shakeMag > 0) shakeMag = Math.max(0, shakeMag - dt * 34);
+    if (levelFlash > 0) levelFlash = Math.max(0, levelFlash - dt * 1.4);
+    if (flashAlpha > 0) flashAlpha = Math.max(0, flashAlpha - dt * 1.9);
+
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const g = grid[r][c];
+        if (!g) continue;
+        if (g.bounce > 0) g.bounce = Math.max(0, g.bounce - dt * 5.2);
+        if (g.popIn > 0) g.popIn = Math.max(0, g.popIn - dt * 4.5);
+        if (g.special && state !== 'gameover' && particles.length < MAX_PARTICLES - 20) {
+          const rate = g.special === 'max' ? 9 : g.special === 'ultra' ? 6 : 4.2;
+          if (Math.random() < rate * dt) {
+            const ang = Math.random() * Math.PI * 2;
+            const rad = 0.24 + Math.random() * 0.18;
+            const isPlus = g.special === 'plus';
+            particles.push({
+              x: g.x + 0.5 + Math.cos(ang) * rad,
+              y: g.y + 0.5 + Math.sin(ang) * rad,
+              vx: isPlus ? (Math.random() - 0.5) * 0.5 : Math.cos(ang) * 0.6,
+              vy: isPlus ? -(1.1 + Math.random() * 1.1) : Math.sin(ang) * 0.6,
+              size: isPlus ? 0.045 : 0.04,
+              color: isPlus ? (Math.random() < 0.5 ? '#fef08a' : '#fb923c')
+                : g.special === 'pro' ? '#7dd3fc'
+                : g.special === 'ultra' ? `hsl(${(nowSec * 160 + Math.random() * 120) % 360}, 95%, 72%)`
+                : '#fef08a',
+              life: 0.32 + Math.random() * 0.22, maxLife: 0.54,
+              grav: isPlus ? -1.4 : 0, shape: g.special === 'pro' ? 0 : 1
+            });
+          }
+        }
+      }
+    }
+
+    if (state === 'idle') {
+      idleTimer += dt;
+      if (!hintMove && idleTimer >= 7.5) {
+        const moves = findValidMoves(grid);
+        if (moves.length) hintMove = { ...moves[0], t: 0 };
+      }
+      if (hintMove) hintMove.t += dt;
+    } else if (state === 'swap') {
+      stateTimer += dt;
+      const t = Math.min(1, stateTimer / swapData.dur);
+      const e = easeOutCubic(t);
+      const { r1, c1, r2, c2, a, b } = swapData;
+      a.x = c1 + (c2 - c1) * e; a.y = r1 + (r2 - r1) * e;
+      b.x = c2 + (c1 - c2) * e; b.y = r2 + (r1 - r2) * e;
+      if (t >= 1) {
+        a.x = c2; a.y = r2; b.x = c1; b.y = r1;
+        if (a.special === 'ultra' || b.special === 'ultra') {
+          movesCount++;
+          triggerUltraSwap(r1, c1, r2, c2, a, b); swapData = null;
+        } else if (resolveMatches([[r1, c1], [r2, c2]])) {
+          movesCount++;
+          swapData = null;
+        } else {
+          grid[r1][c1] = a; grid[r2][c2] = b;
+          state = 'revert'; stateTimer = 0; SFX.invalid();
+        }
+      }
+    } else if (state === 'revert') {
+      stateTimer += dt;
+      const t = Math.min(1, stateTimer / swapData.dur);
+      const e = easeOutCubic(t);
+      const { r1, c1, r2, c2, a, b } = swapData;
+      a.x = c2 + (c1 - c2) * e; a.y = r2 + (r1 - r2) * e;
+      b.x = c1 + (c2 - c1) * e; b.y = r1 + (r2 - r1) * e;
+      if (t >= 1) {
+        a.x = c1; a.y = r1; b.x = c2; b.y = r2;
+        swapData = null; state = 'idle'; stateTimer = 0;
+      }
+    } else if (state === 'pop') {
+      stateTimer += dt;
+      const t = Math.min(1, stateTimer / popData.dur);
+      for (const k of popData.keys) {
+        if (popData.spawns.has(k)) continue;
+        const [r, c] = keyToRC(k);
+        const g = grid[r][c];
+        if (g) { g.scale = 1 + t * 0.22 - t * t * 1.12; g.alpha = Math.max(0, 1 - t * 1.15); }
+      }
+      if (t >= 1) applyClearAndFall();
+    } else if (state === 'fall') {
+      let moving = false;
+      for (let r = N - 1; r >= 0; r--) {
+        for (let c = 0; c < N; c++) {
+          const g = grid[r][c];
+          if (!g) continue;
+          g.x = c;
+          if (g.y < r) {
+            g.vy += 46 * dt;
+            g.y += g.vy * dt;
+            if (g.y >= r) { g.y = r; g.vy = 0; g.bounce = 1.0; }
+            else moving = true;
+          }
+        }
+      }
+      if (!moving && !resolveMatches([])) enterIdleOrGameOver();
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life -= dt;
+      if (p.life <= 0) { particles.splice(i, 1); continue; }
+      p.vy += (p.grav !== undefined ? p.grav : 8.5) * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+    }
+    for (let i = flares.length - 1; i >= 0; i--) { flares[i].life -= dt; if (flares[i].life <= 0) flares.splice(i, 1); }
+    for (let i = rings.length - 1; i >= 0; i--) { rings[i].life -= dt; if (rings[i].life <= 0) rings.splice(i, 1); }
+    for (let i = beams.length - 1; i >= 0; i--) { beams[i].life -= dt; if (beams[i].life <= 0) beams.splice(i, 1); }
+    for (let i = bolts.length - 1; i >= 0; i--) { bolts[i].life -= dt; if (bolts[i].life <= 0) bolts.splice(i, 1); }
+    for (let i = popups.length - 1; i >= 0; i--) {
+      const p = popups[i];
+      p.life -= dt;
+      if (p.life <= 0) { popups.splice(i, 1); continue; }
+      p.y -= (p.banner ? 0.32 : 0.85) * dt;
+    }
+  }
+
+  /* ======================== RENDERER ======================== */
+  function drawTierPill(cx, cy, size, label, bgA, bgB, textColor) {
+    const pw = size * 0.64;
+    const ph = size * 0.23;
+    const py = cy + size * 0.29;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+    ctx.shadowBlur = 6;
+    const grad = ctx.createLinearGradient(cx - pw * 0.5, py, cx + pw * 0.5, py);
+    grad.addColorStop(0, bgA);
+    grad.addColorStop(1, bgB);
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.roundRect(cx - pw * 0.5, py - ph * 0.5, pw, ph, ph * 0.45);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = textColor;
+    ctx.font = `800 ${Math.max(8, Math.round(size * 0.14))}px "JetBrains Mono", ui-monospace, "SF Mono", Menlo, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, cx, py + 0.5);
+    ctx.restore();
+  }
+
+  function drawUltraCard(cx, cy, size, t) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    const pad = size * 0.085;
+    const w = size - pad * 2;
+    const rad = size * 0.21;
+    const hue = (t * 120) % 360;
+    const pulse = 0.93 + Math.sin(t * 7) * 0.07;
+
+    // Holographic rainbow glow behind black-titanium Ultra card
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const aura = ctx.createRadialGradient(0, 0, size * 0.08, 0, 0, size * 0.56 * pulse);
+    aura.addColorStop(0, `hsla(${hue}, 100%, 72%, 0.9)`);
+    aura.addColorStop(0.55, `hsla(${(hue + 130) % 360}, 95%, 58%, 0.48)`);
+    aura.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(0, 0, size * 0.56 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Dark titanium card body
+    const cardGrad = ctx.createLinearGradient(-w * 0.5, -w * 0.5, w * 0.5, w * 0.5);
+    cardGrad.addColorStop(0, '#1e1b4b');
+    cardGrad.addColorStop(0.5, '#090d1a');
+    cardGrad.addColorStop(1, '#1e1b4b');
+    ctx.fillStyle = cardGrad;
+    ctx.beginPath();
+    ctx.roundRect(-w * 0.5, -w * 0.5, w, w, rad);
+    ctx.fill();
+
+    // Iridescent animated prism border
+    const borderGrad = ctx.createLinearGradient(-w * 0.5, -w * 0.5, w * 0.5, w * 0.5);
+    borderGrad.addColorStop(0, `hsl(${hue}, 95%, 68%)`);
+    borderGrad.addColorStop(0.5, '#ffffff');
+    borderGrad.addColorStop(1, `hsl(${(hue + 160) % 360}, 95%, 68%)`);
+    ctx.strokeStyle = borderGrad;
+    ctx.lineWidth = Math.max(2, size * 0.036);
+    ctx.stroke();
+
+    // Rotating 3D tesseract core slightly above center
+    ctx.save();
+    ctx.translate(0, -size * 0.06);
+    ctx.globalCompositeOperation = 'lighter';
+    const edges = [[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
+    const project = (half, ax, ay) => {
+      const sx = Math.sin(ax), cxA = Math.cos(ax), sy = Math.sin(ay), cyA = Math.cos(ay);
+      const pts = [];
+      for (let i = 0; i < 8; i++) {
+        const x = (i & 1 ? 1 : -1) * half, y = (i & 2 ? 1 : -1) * half, z = (i & 4 ? 1 : -1) * half;
+        const x1 = x * cyA - z * sy, z1 = x * sy + z * cyA;
+        const y2 = y * cxA - z1 * sx, z2 = y * sx + z1 * cxA;
+        const p = 1 / (1 - z2 / (size * 1.8));
+        pts.push([x1 * p, y2 * p]);
+      }
+      return pts;
+    };
+    const oPts = project(size * 0.17, t * 1.5, t * 2.1);
+    const iPts = project(size * 0.085, -t * 2.2, t * 1.7);
+    ctx.lineWidth = Math.max(1.3, size * 0.025);
+    ctx.strokeStyle = '#ffffff';
+    ctx.beginPath();
+    for (const [u, v] of edges) { ctx.moveTo(oPts[u][0], oPts[u][1]); ctx.lineTo(oPts[v][0], oPts[v][1]); }
+    ctx.stroke();
+    ctx.strokeStyle = `hsla(${(hue + 180) % 360}, 100%, 78%, 0.9)`;
+    ctx.lineWidth = Math.max(1, size * 0.018);
+    ctx.beginPath();
+    for (const [u, v] of edges) { ctx.moveTo(iPts[u][0], iPts[u][1]); ctx.lineTo(iPts[v][0], iPts[v][1]); }
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.restore();
+    drawTierPill(cx, cy, size, 'ULTRA', '#ec4899', '#6366f1', '#ffffff');
+  }
+
+  function drawSpecialOverlay(g, cx, cy, size, t) {
+    const pad = size * 0.08;
+    const w = size - pad * 2;
+    const rad = size * 0.22;
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+
+    if (g.special === 'plus') {
+      // Glowing amber thermal ring around squircle + dancing flame sparks
+      const pulse = 0.85 + Math.sin(t * 14 + g.id) * 0.15;
+      ctx.strokeStyle = `rgba(251, 146, 60, ${(0.75 * pulse).toFixed(2)})`;
+      ctx.lineWidth = Math.max(2.5, size * 0.055);
+      ctx.beginPath();
+      ctx.roundRect(cx - w * 0.5, cy - w * 0.5, w, w, rad);
+      ctx.stroke();
+
+      const glow = ctx.createRadialGradient(cx, cy, size * 0.18, cx, cy, size * 0.56 * pulse);
+      glow.addColorStop(0, 'rgba(254, 240, 138, 0.25)');
+      glow.addColorStop(0.6, 'rgba(249, 115, 22, 0.42)');
+      glow.addColorStop(1, 'rgba(239, 68, 68, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(cx, cy, size * 0.56 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      drawTierPill(cx, cy, size, 'PLUS', '#f97316', '#facc15', '#1c0f02');
+      return;
+    }
+
+    if (g.special === 'pro') {
+      // Electric cyan deep-research border + animated cross scanlines
+      const pulse = 0.88 + Math.sin(t * 11 + g.id) * 0.14;
+      ctx.strokeStyle = `rgba(56, 189, 248, ${(0.85 * pulse).toFixed(2)})`;
+      ctx.lineWidth = Math.max(2.5, size * 0.055);
+      ctx.beginPath();
+      ctx.roundRect(cx - w * 0.5, cy - w * 0.5, w, w, rad);
+      ctx.stroke();
+
+      // Cross scan flare
+      const arm = size * 0.56 * pulse;
+      const bw = size * 0.06;
+      ctx.fillStyle = 'rgba(186, 230, 253, 0.78)';
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - arm); ctx.lineTo(cx + bw, cy - bw); ctx.lineTo(cx + arm, cy); ctx.lineTo(cx + bw, cy + bw);
+      ctx.lineTo(cx, cy + arm); ctx.lineTo(cx - bw, cy + bw); ctx.lineTo(cx - arm, cy); ctx.lineTo(cx - bw, cy - bw);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      drawTierPill(cx, cy, size, 'PRO', '#38bdf8', '#818cf8', '#061326');
+      return;
+    }
+
+    if (g.special === 'max') {
+      // AGI MAX data-center reactor aura + twin rotating plasma rings
+      const pulse = 0.9 + Math.sin(t * 17 + g.id) * 0.14;
+      ctx.translate(cx, cy);
+      const glow = ctx.createRadialGradient(0, 0, size * 0.05, 0, 0, size * 0.68 * pulse);
+      glow.addColorStop(0, 'rgba(255, 255, 255, 0.88)');
+      glow.addColorStop(0.32, 'rgba(254, 240, 138, 0.78)');
+      glow.addColorStop(0.65, 'rgba(249, 115, 22, 0.52)');
+      glow.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, size * 0.68 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.lineWidth = Math.max(1.8, size * 0.032);
+      ctx.strokeStyle = 'rgba(254, 240, 138, 0.9)';
+      ctx.save(); ctx.rotate(t * 2.5);
+      ctx.beginPath(); ctx.ellipse(0, 0, size * 0.46, size * 0.24, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+      ctx.save(); ctx.rotate(-t * 2.2 + 1.1);
+      ctx.strokeStyle = 'rgba(251, 113, 133, 0.85)';
+      ctx.beginPath(); ctx.ellipse(0, 0, size * 0.46, size * 0.24, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+      ctx.restore();
+      drawTierPill(cx, cy, size, 'MAX', '#fef08a', '#f43f5e', '#1a0505');
+      return;
+    }
+
+    ctx.restore();
+  }
+
+  function render() {
+    ctx.save();
+    ctx.scale(dpr, dpr);
+
+    if (shakeMag > 0.2) {
+      ctx.translate((Math.random() - 0.5) * shakeMag, (Math.random() - 0.5) * shakeMag);
+    }
+
+    // 1. Dark GPU-backplane socket grid
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const dark = (r + c) % 2 === 0;
+        ctx.fillStyle = dark ? '#0b1020' : '#0f172b';
+        ctx.fillRect(c * cellPx, r * cellPx, cellPx + 0.5, cellPx + 0.5);
+      }
+    }
+
+    // Subtle etched backplane gridlines
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.05)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 1; i < N; i++) {
+      const p = Math.round(i * cellPx) + 0.5;
+      ctx.moveTo(p, 0); ctx.lineTo(p, boardPx);
+      ctx.moveTo(0, p); ctx.lineTo(boardPx, p);
+    }
+    ctx.stroke();
+
+    if (hoverCell && state === 'idle') {
+      const [hr, hc] = hoverCell;
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+      ctx.fillRect(hc * cellPx, hr * cellPx, cellPx, cellPx);
+    }
+
+    if (hintMove && state === 'idle') {
+      const p = 0.5 + 0.5 * Math.sin(hintMove.t * 6.5);
+      ctx.save();
+      ctx.strokeStyle = `rgba(250, 204, 21, ${(0.4 + p * 0.55).toFixed(2)})`;
+      ctx.lineWidth = 2.5;
+      for (const [r, c] of [[hintMove.r1, hintMove.c1], [hintMove.r2, hintMove.c2]]) {
+        const pad = 4 - p * 1.5;
+        ctx.beginPath();
+        ctx.roundRect(c * cellPx + pad, r * cellPx + pad, cellPx - pad * 2, cellPx - pad * 2, 12);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    if (selected) {
+      const [sr, sc] = selected;
+      const p = 0.5 + 0.5 * Math.sin(nowSec * 9);
+      ctx.save();
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+      ctx.fillRect(sc * cellPx, sr * cellPx, cellPx, cellPx);
+      ctx.strokeStyle = `rgba(125, 211, 252, ${(0.72 + p * 0.28).toFixed(2)})`;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.roundRect(sc * cellPx + 3, sr * cellPx + 3, cellPx - 6, cellPx - 6, 12);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 2. AI Silicon Chips
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const g = grid[r][c];
+        if (!g || g.alpha <= 0.01) continue;
+
+        let sc = g.scale;
+        if (g.popIn > 0) sc *= 1 + Math.sin(g.popIn * Math.PI) * 0.24;
+        if (selected && selected[0] === r && selected[1] === c && state === 'idle') {
+          sc *= 1.06 + Math.sin(nowSec * 8) * 0.02;
+        }
+        const bounceY = g.bounce > 0 ? Math.sin(g.bounce * Math.PI) * cellPx * 0.08 : 0;
+        const cx = (g.x + 0.5) * cellPx;
+        const cy = (g.y + 0.5) * cellPx - bounceY;
+        const drawSz = cellPx * sc;
+
+        ctx.save();
+        ctx.globalAlpha = g.alpha;
+        if (g.special === 'ultra') {
+          drawUltraCard(cx, cy, drawSz, nowSec + g.id * 0.37);
+        } else {
+          const spr = chipSprites[g.color];
+          if (spr) ctx.drawImage(spr, cx - drawSz * 0.5, cy - drawSz * 0.5, drawSz, drawSz);
+          if (g.special) drawSpecialOverlay(g, cx, cy, drawSz, nowSec);
+        }
+        ctx.restore();
+      }
+    }
+
+    // 3. Flares
+    if (flares.length) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (const fl of flares) {
+        const t = 1 - fl.life / fl.maxLife;
+        const a = Math.max(0, 1 - t);
+        const rad = fl.maxR * cellPx * (0.28 + 0.72 * easeOutCubic(t));
+        const fx = fl.x * cellPx, fy = fl.y * cellPx;
+        const gr = ctx.createRadialGradient(fx, fy, 0, fx, fy, rad);
+        gr.addColorStop(0, fl.inner); gr.addColorStop(0.45, fl.mid); gr.addColorStop(1, fl.outer);
+        ctx.globalAlpha = a * 0.56;
+        ctx.fillStyle = gr;
+        ctx.beginPath(); ctx.arc(fx, fy, rad, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 4. Beams (PRO / AGI MAX)
+    if (beams.length) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const beamScale = beams.length > 3 ? 0.62 : 0.85;
+      for (const b of beams) {
+        const a = Math.max(0, b.life / b.maxLife) * beamScale;
+        const bw = cellPx * (b.width === 3 ? 2.6 : 0.82) * (0.4 + a * 0.6);
+        const cx = (b.c + 0.5) * cellPx, cy = (b.r + 0.5) * cellPx;
+
+        const hg = ctx.createLinearGradient(0, cy - bw * 0.5, 0, cy + bw * 0.5);
+        hg.addColorStop(0, 'rgba(255,255,255,0)'); hg.addColorStop(0.32, b.color);
+        hg.addColorStop(0.5, b.lit || '#ffffff'); hg.addColorStop(0.68, b.color); hg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.globalAlpha = a * 0.88;
+        ctx.fillStyle = hg; ctx.fillRect(0, cy - bw * 0.5, boardPx, bw);
+
+        const vg = ctx.createLinearGradient(cx - bw * 0.5, 0, cx + bw * 0.5, 0);
+        vg.addColorStop(0, 'rgba(255,255,255,0)'); vg.addColorStop(0.32, b.color);
+        vg.addColorStop(0.5, b.lit || '#ffffff'); vg.addColorStop(0.68, b.color); vg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = vg; ctx.fillRect(cx - bw * 0.5, 0, bw, boardPx);
+
+        ctx.globalAlpha = a * 0.92;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, cy - bw * 0.1, boardPx, bw * 0.2);
+        ctx.fillRect(cx - bw * 0.1, 0, bw * 0.2, boardPx);
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = Math.max(1.5, cellPx * 0.04 * a);
+        ctx.beginPath();
+        for (let i = 0; i <= 12; i++) {
+          const x = (i / 12) * boardPx;
+          const j = Math.sin(nowSec * 65 + b.seed + i * 3.1) * bw * 0.22;
+          if (i === 0) ctx.moveTo(x, cy + j); else ctx.lineTo(x, cy + j);
+        }
+        ctx.stroke();
+        ctx.beginPath();
+        for (let i = 0; i <= 12; i++) {
+          const y = (i / 12) * boardPx;
+          const j = Math.cos(nowSec * 65 + b.seed + i * 3.7) * bw * 0.22;
+          if (i === 0) ctx.moveTo(cx + j, y); else ctx.lineTo(cx + j, y);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 5. Forked Lightning Bolts (ULTRA)
+    if (bolts.length) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      for (const b of bolts) {
+        const a = Math.max(0, b.life / b.maxLife);
+        const x1 = b.x1 * cellPx, y1 = b.y1 * cellPx, x2 = b.x2 * cellPx, y2 = b.y2 * cellPx;
+        const dx = x2 - x1, dy = y2 - y1, dist = Math.hypot(dx, dy) || 1;
+        const nx = -dy / dist, ny = dx / dist;
+        const pts = [[x1, y1]];
+        for (let i = 1; i < 7; i++) {
+          const t = i / 7;
+          const off = Math.sin(nowSec * 62 + b.seed + i * 5.3) * Math.sin(t * Math.PI) * cellPx * 0.28;
+          pts.push([x1 + dx * t + nx * off, y1 + dy * t + ny * off]);
+        }
+        pts.push([x2, y2]);
+
+        ctx.globalAlpha = a * 0.72; ctx.strokeStyle = b.color; ctx.lineWidth = 8.5 * a + 2;
+        ctx.beginPath(); pts.forEach(([px, py], i) => i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)); ctx.stroke();
+
+        ctx.globalAlpha = a; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.6 * a + 0.8;
+        ctx.beginPath(); pts.forEach(([px, py], i) => i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)); ctx.stroke();
+
+        const mid = pts[3], fAng = Math.atan2(dy, dx) + (Math.sin(b.seed) > 0 ? 0.65 : -0.65);
+        ctx.globalAlpha = a * 0.75; ctx.strokeStyle = b.lit || '#ffffff'; ctx.lineWidth = 1.6 * a + 0.5;
+        ctx.beginPath(); ctx.moveTo(mid[0], mid[1]);
+        ctx.lineTo(mid[0] + Math.cos(fAng) * cellPx * 0.42, mid[1] + Math.sin(fAng) * cellPx * 0.42); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 6. Shockwave Rings
+    if (rings.length) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (const rg of rings) {
+        const t = 1 - rg.life / rg.maxLife;
+        const rad = rg.maxR * cellPx * easeOutCubic(t);
+        ctx.globalAlpha = (1 - t) * 0.9;
+        ctx.strokeStyle = rg.color;
+        ctx.lineWidth = Math.max(1.5, (1 - t) * (rg.width || 7));
+        ctx.beginPath(); ctx.arc(rg.x * cellPx, rg.y * cellPx, rad, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 7. Particles (pixel bits, orbs, velocity streaks)
+    if (particles.length) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (const p of particles) {
+        const a = Math.max(0, p.life / p.maxLife);
+        const px = p.x * cellPx, py = p.y * cellPx;
+        const sz = p.size * cellPx * (0.35 + a * 0.65);
+        ctx.globalAlpha = a;
+        ctx.fillStyle = p.color;
+        if (p.shape === 0) {
+          ctx.fillRect(px - sz * 0.65, py - sz * 0.65, sz * 1.3, sz * 1.3);
+        } else if (p.shape === 2) {
+          ctx.strokeStyle = p.color; ctx.lineWidth = Math.max(1.4, sz * 0.55); ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(px, py);
+          ctx.lineTo(px - p.vx * cellPx * 0.032, py - p.vy * cellPx * 0.032); ctx.stroke();
+        } else {
+          ctx.beginPath(); ctx.arc(px, py, sz * 0.7, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    if (flashAlpha > 0.005) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = flashAlpha;
+      ctx.fillStyle = flashColor;
+      ctx.fillRect(0, 0, boardPx, boardPx);
+      ctx.restore();
+    }
+
+    if (levelFlash > 0) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(253, 224, 71, ${(levelFlash * 0.75).toFixed(2)})`;
+      ctx.lineWidth = 6 * levelFlash;
+      ctx.strokeRect(3, 3, boardPx - 6, boardPx - 6);
+      ctx.restore();
+    }
+
+    if (popups.length) {
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (const p of popups) {
+        const a = Math.min(1, (p.life / p.maxLife) * 1.6);
+        const fontPx = p.banner ? Math.round(cellPx * 0.36) : p.big ? Math.round(cellPx * 0.3) : Math.round(cellPx * 0.24);
+        ctx.font = `800 ${fontPx}px "JetBrains Mono", ui-monospace, "SF Mono", Menlo, sans-serif`;
+        ctx.globalAlpha = Math.max(0, a);
+        const tx = Math.max(cellPx * 1.4, Math.min(boardPx - cellPx * 1.4, p.x * cellPx));
+        const ty = p.y * cellPx;
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = 'rgba(5, 8, 18, 0.9)';
+        ctx.strokeText(p.text, tx, ty);
+        ctx.fillStyle = p.color;
+        ctx.fillText(p.text, tx, ty);
+      }
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  /* ======================== INPUT & RESIZE ======================== */
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const size = Math.max(240, Math.floor(Math.min(rect.width, rect.height)));
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    boardPx = size;
+    cellPx = size / N;
+    canvas.width = Math.round(size * dpr);
+    canvas.height = Math.round(size * dpr);
+    rebuildSprites(Math.ceil(cellPx * dpr));
+  }
+
+  function pointerToCell(e) {
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left, y = e.clientY - rect.top;
+    const c = Math.floor((x / rect.width) * N), r = Math.floor((y / rect.height) * N);
+    if (r < 0 || r >= N || c < 0 || c >= N) return null;
+    return { r, c, px: x, py: y };
+  }
+
+  function updateHoverBar() {
+    if (hoverCell && grid.length) {
+      const [hr, hc] = hoverCell;
+      const g = grid[hr] && grid[hr][hc];
+      if (g) {
+        if (g.special === 'ultra') {
+          ui.hoverDot.style.background = 'linear-gradient(135deg,#ec4899,#6366f1,#38bdf8)';
+          ui.hoverDot.style.boxShadow = '0 0 8px #c084fc';
+          ui.hoverText.innerHTML = `<strong>${TIER_NAMES.ultra}</strong>`;
+          return;
+        }
+        const b = BRANDS[g.color];
+        if (b) {
+          ui.hoverDot.style.background = b.main;
+          ui.hoverDot.style.boxShadow = `0 0 8px ${b.glow}`;
+          const tier = g.special ? `  [${TIER_NAMES[g.special]}]` : '';
+          ui.hoverText.innerHTML = `<strong>${b.brand}</strong> · ${b.sub}${tier}`;
+          return;
+        }
+      }
+    }
+    ui.hoverDot.style.background = 'rgba(148, 163, 184, 0.35)';
+    ui.hoverDot.style.boxShadow = 'none';
+    ui.hoverText.textContent = HOVER_IDLE;
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (state === 'gameover') return;
+    canvas.setPointerCapture(e.pointerId);
+    const hit = pointerToCell(e);
+    if (!hit) return;
+    dragStart = hit;
+
+    if (selected) {
+      const [sr, sc] = selected;
+      if (sr === hit.r && sc === hit.c) { selected = null; return; }
+      if (Math.abs(sr - hit.r) + Math.abs(sc - hit.c) === 1) {
+        dragStart = null;
+        attemptSwap(sr, sc, hit.r, hit.c);
+        return;
+      }
+    }
+    selected = [hit.r, hit.c];
+    SFX.select();
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    const hit = pointerToCell(e);
+    hoverCell = hit ? [hit.r, hit.c] : null;
+    updateHoverBar();
+    if (!dragStart) return;
+    const rect = canvas.getBoundingClientRect();
+    const dx = (e.clientX - rect.left) - dragStart.px;
+    const dy = (e.clientY - rect.top) - dragStart.py;
+    const thresh = (rect.width / N) * 0.24;
+    if (Math.abs(dx) >= thresh || Math.abs(dy) >= thresh) {
+      let tr = dragStart.r, tc = dragStart.c;
+      if (Math.abs(dx) > Math.abs(dy)) tc += dx > 0 ? 1 : -1;
+      else tr += dy > 0 ? 1 : -1;
+      const sr = dragStart.r, sc = dragStart.c;
+      dragStart = null; selected = null;
+      attemptSwap(sr, sc, tr, tc);
+    }
+  });
+
+  canvas.addEventListener('pointerup', () => { dragStart = null; });
+  canvas.addEventListener('pointercancel', () => { dragStart = null; });
+  canvas.addEventListener('pointerleave', () => { hoverCell = null; updateHoverBar(); });
+
+  function triggerHint() {
+    if (state !== 'idle') return;
+    const moves = findValidMoves(grid);
+    if (moves.length) { hintMove = { ...moves[0], t: 0 }; SFX.select(); }
+  }
+
+  /* ======================== MONTHLY API INVOICE SHARE ======================== */
+  const shareUI = {
+    overlay: document.getElementById('invoice-overlay'),
+    canvas: document.getElementById('invoice-canvas'),
+    toast: document.getElementById('share-toast')
+  };
+  let toastTimer = null;
+
+  function showToast(msg) {
+    shareUI.toast.textContent = msg;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { shareUI.toast.textContent = ''; }, 2400);
+  }
+
+  function getVerdict(sc) {
+    if (sc >= 30000) return { label: 'AGI MONOPOLY OVERLORD', color: '#f472b6' };
+    if (sc >= 15000) return { label: 'SERIES Z FOUNDER', color: '#c084fc' };
+    if (sc >= 8000)  return { label: 'GPU THERMAL ARSONIST', color: '#fb923c' };
+    if (sc >= 3500)  return { label: '$200/MO DEEP RESEARCHER', color: '#38bdf8' };
+    if (sc >= 1000)  return { label: '$20/MO PROMPT ENGINEER', color: '#4ade80' };
+    return { label: 'FREE TIER TOURIST', color: '#94a3b8' };
+  }
+
+  function getTopProvider() {
+    let bestIdx = -1, bestVal = 0;
+    for (let i = 0; i < COLORS; i++) {
+      if (brandCleared[i] > bestVal) { bestVal = brandCleared[i]; bestIdx = i; }
+    }
+    return bestIdx >= 0 ? { brand: BRANDS[bestIdx].brand, count: bestVal, color: BRANDS[bestIdx].main } : null;
+  }
+
+  function renderInvoiceCard() {
+    const cv = shareUI.canvas;
+    const W = 840, H = 1040;
+    cv.width = W; cv.height = H;
+    const c = cv.getContext('2d');
+
+    // Deep slate invoice backdrop + subtle grid
+    const bg = c.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#070b15');
+    bg.addColorStop(1, '#0d1426');
+    c.fillStyle = bg;
+    c.fillRect(0, 0, W, H);
+
+    // Ambient corner glows
+    const g1 = c.createRadialGradient(120, 120, 10, 120, 120, 380);
+    g1.addColorStop(0, 'rgba(56, 189, 248, 0.14)'); g1.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = g1; c.fillRect(0, 0, W, H);
+    const g2 = c.createRadialGradient(W - 100, H - 140, 10, W - 100, H - 140, 380);
+    g2.addColorStop(0, 'rgba(168, 85, 247, 0.16)'); g2.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = g2; c.fillRect(0, 0, W, H);
+
+    // Subtle dot grid
+    c.fillStyle = 'rgba(148, 163, 184, 0.08)';
+    for (let y = 24; y < H; y += 28) for (let x = 24; x < W; x += 28) c.fillRect(x, y, 2, 2);
+
+    // Outer invoice card container
+    const mx = 44, my = 44, cw = W - mx * 2, ch = H - my * 2;
+    c.fillStyle = 'rgba(13, 19, 34, 0.92)';
+    c.beginPath(); c.roundRect(mx, my, cw, ch, 26); c.fill();
+    c.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+    c.lineWidth = 2; c.stroke();
+
+    // Top rainbow silicon accent bar
+    const topBar = c.createLinearGradient(mx, my, mx + cw, my);
+    topBar.addColorStop(0, '#38bdf8'); topBar.addColorStop(0.5, '#a855f7'); topBar.addColorStop(1, '#f43f5e');
+    c.fillStyle = topBar;
+    c.beginPath(); c.roundRect(mx + 2, my + 2, cw - 4, 8, [24, 24, 0, 0]); c.fill();
+
+    // Header row: Brand + Invoice ID + Status Pill
+    const px = mx + 44;
+    let y = my + 66;
+    c.fillStyle = '#4ade80';
+    c.beginPath(); c.arc(px + 7, y - 6, 7, 0, Math.PI * 2); c.fill();
+
+    c.fillStyle = '#ffffff';
+    c.font = '700 34px "Space Grotesk", -apple-system, sans-serif';
+    c.textAlign = 'left'; c.textBaseline = 'middle';
+    c.fillText('Token Burn', px + 26, y - 4);
+
+    c.fillStyle = '#8494ad';
+    c.font = '600 17px "JetBrains Mono", ui-monospace, monospace';
+    c.fillText(`MONTHLY API INVOICE  ·  #${invoiceId}`, px, y + 32);
+
+    // Status pill top-right
+    const isOver = state === 'gameover';
+    const pillText = isOver ? '429 RATE LIMITED' : 'BURNING LIVE';
+    c.font = '700 16px "JetBrains Mono", ui-monospace, monospace';
+    const pw = c.measureText(pillText).width + 32;
+    c.fillStyle = isOver ? 'rgba(239, 68, 68, 0.16)' : 'rgba(74, 222, 128, 0.14)';
+    c.strokeStyle = isOver ? 'rgba(248, 113, 113, 0.5)' : 'rgba(74, 222, 128, 0.45)';
+    c.lineWidth = 1.5;
+    c.beginPath(); c.roundRect(mx + cw - 44 - pw, y - 22, pw, 34, 10); c.fill(); c.stroke();
+    c.fillStyle = isOver ? '#fca5a5' : '#4ade80';
+    c.textAlign = 'center';
+    c.fillText(pillText, mx + cw - 44 - pw * 0.5, y - 4);
+
+    // Divider
+    y += 66;
+    c.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+    c.lineWidth = 1.5;
+    c.setLineDash([7, 7]);
+    c.beginPath(); c.moveTo(px, y); c.lineTo(mx + cw - 44, y); c.stroke();
+    c.setLineDash([]);
+
+    // Hero Billing Summary Box
+    y += 30;
+    c.fillStyle = 'rgba(7, 11, 22, 0.85)';
+    c.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+    c.lineWidth = 1.5;
+    c.beginPath(); c.roundRect(px, y, cw - 88, 168, 18); c.fill(); c.stroke();
+
+    c.textAlign = 'left';
+    c.fillStyle = '#8494ad';
+    c.font = '600 16px "Space Grotesk", sans-serif';
+    c.fillText('TOKENS BURNED', px + 28, y + 36);
+    c.fillStyle = '#ffffff';
+    c.font = '800 58px "JetBrains Mono", ui-monospace, monospace';
+    c.fillText(formatNum(score), px + 28, y + 96);
+
+    c.fillStyle = '#fde68a';
+    c.font = '700 19px "JetBrains Mono", ui-monospace, monospace';
+    c.fillText(formatLevel(level), px + 28, y + 142);
+
+    // Right side of hero box: Estimated API Bill
+    const billStr = `$${(score * 0.015).toFixed(2)}`;
+    c.textAlign = 'right';
+    c.fillStyle = '#8494ad';
+    c.font = '600 16px "Space Grotesk", sans-serif';
+    c.fillText('ESTIMATED BILL', mx + cw - 72, y + 36);
+    c.fillStyle = '#4ade80';
+    c.font = '800 44px "JetBrains Mono", ui-monospace, monospace';
+    c.fillText(billStr, mx + cw - 72, y + 94);
+    c.fillStyle = '#94a3b8';
+    c.font = '600 16px "JetBrains Mono", ui-monospace, monospace';
+    c.fillText(`BEST ${formatNum(bestScore)}`, mx + cw - 72, y + 142);
+
+    // Line-item subscription ledger
+    y += 210;
+    c.textAlign = 'left';
+    c.fillStyle = '#8494ad';
+    c.font = '700 15px "JetBrains Mono", ui-monospace, monospace';
+    c.fillText('SUBSCRIPTION USAGE BREAKDOWN', px, y);
+
+    const topProv = getTopProvider();
+    const rows = [
+      { badge: 'PLUS',  bCol: '#f97316', bTxt: '#1c0f02', label: 'Rate Limit Bursts ($20/mo)',  val: `×${tierCounts.plus}` },
+      { badge: 'PRO',   bCol: '#38bdf8', bTxt: '#061326', label: 'Deep Research Scans ($200/mo)', val: `×${tierCounts.pro}` },
+      { badge: 'ULTRA', bCol: '#a855f7', bTxt: '#ffffff', label: 'Hostile Acquisitions (∞)',      val: `×${tierCounts.ultra}` },
+      { badge: 'MAX',   bCol: '#facc15', bTxt: '#1a0505', label: 'Cluster Meltdowns (GPU)',       val: `×${tierCounts.max}` },
+      { badge: null, label: 'Max Cascade Chain', val: `${maxCascade}×` },
+      { badge: null, label: 'Most Liquidated Provider', val: topProv ? `${topProv.brand} (${topProv.count})` : '—', valCol: topProv ? topProv.color : '#94a3b8' }
+    ];
+
+    y += 38;
+    for (const row of rows) {
+      let lx = px;
+      if (row.badge) {
+        c.fillStyle = row.bCol;
+        c.beginPath(); c.roundRect(lx, y - 14, 72, 26, 6); c.fill();
+        c.fillStyle = row.bTxt;
+        c.font = '800 14px "JetBrains Mono", ui-monospace, monospace';
+        c.textAlign = 'center';
+        c.fillText(row.badge, lx + 36, y);
+        lx += 88;
+      }
+      c.textAlign = 'left';
+      c.fillStyle = '#cbd5e1';
+      c.font = '500 20px "Space Grotesk", sans-serif';
+      c.fillText(row.label, lx, y);
+
+      c.textAlign = 'right';
+      c.fillStyle = row.valCol || '#f8fafc';
+      c.font = '700 21px "JetBrains Mono", ui-monospace, monospace';
+      c.fillText(row.val, mx + cw - 44, y);
+
+      y += 46;
+    }
+
+    // 7-brand liquidation distribution bar
+    const totalCleared = brandCleared.reduce((s, n) => s + n, 0);
+    y += 10;
+    c.textAlign = 'left';
+    c.fillStyle = '#8494ad';
+    c.font = '700 14px "JetBrains Mono", ui-monospace, monospace';
+    c.fillText(`CHIP LIQUIDATION SHARE (${totalCleared} CHIPS · ${movesCount} MOVES)`, px, y);
+    y += 22;
+    const barW = cw - 88, barH = 16;
+    c.save();
+    c.beginPath(); c.roundRect(px, y, barW, barH, 8); c.clip();
+    if (totalCleared > 0) {
+      let curX = px;
+      for (let i = 0; i < COLORS; i++) {
+        if (!brandCleared[i]) continue;
+        const sw = (brandCleared[i] / totalCleared) * barW;
+        c.fillStyle = BRANDS[i].main;
+        c.fillRect(curX, y, sw + 1, barH);
+        curX += sw;
+      }
+    } else {
+      c.fillStyle = 'rgba(148, 163, 184, 0.2)';
+      c.fillRect(px, y, barW, barH);
+    }
+    c.restore();
+
+    // Verdict Stamp
+    const verdict = getVerdict(score);
+    y += 86;
+    c.save();
+    c.translate(W * 0.5, y);
+    c.rotate(-0.035);
+    c.font = '800 24px "JetBrains Mono", ui-monospace, monospace';
+    const vw = c.measureText(verdict.label).width + 52;
+    c.fillStyle = 'rgba(7, 11, 22, 0.9)';
+    c.strokeStyle = verdict.color;
+    c.lineWidth = 3;
+    c.beginPath(); c.roundRect(-vw * 0.5, -28, vw, 56, 12); c.fill(); c.stroke();
+    c.fillStyle = verdict.color;
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(verdict.label, 0, 1);
+    c.restore();
+
+    // Footer
+    const fy = my + ch - 42;
+    c.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+    c.lineWidth = 1.5;
+    c.setLineDash([6, 6]);
+    c.beginPath(); c.moveTo(px, fy - 34); c.lineTo(mx + cw - 44, fy - 34); c.stroke();
+    c.setLineDash([]);
+
+    c.textAlign = 'left';
+    c.fillStyle = '#94a3b8';
+    c.font = '600 17px "JetBrains Mono", ui-monospace, monospace';
+    c.fillText('highestop.github.io/token-burn', px, fy);
+
+    c.textAlign = 'right';
+    c.fillStyle = '#64748b';
+    c.font = '500 16px "JetBrains Mono", ui-monospace, monospace';
+    c.fillText(new Date().toISOString().slice(0, 10), mx + cw - 44, fy);
+  }
+
+  function buildTextReceipt() {
+    const verdict = getVerdict(score).label;
+    const topProv = getTopProvider();
+    const bill = `$${(score * 0.015).toFixed(2)}`;
+    return [
+      `Token Burn · Monthly API Invoice #${invoiceId}`,
+      `Tokens Burned: ${formatNum(score)} (${bill})`,
+      `Peak Tier: ${formatLevel(level)} | Max Chain: ${maxCascade}×`,
+      `Upgrades: PLUS ×${tierCounts.plus} · PRO ×${tierCounts.pro} · ULTRA ×${tierCounts.ultra} · MAX ×${tierCounts.max}`,
+      topProv ? `Most Liquidated: ${topProv.brand} (${topProv.count} chips)` : null,
+      `Verdict: [${verdict}]`,
+      `Play: https://highestop.github.io/token-burn/`
+    ].filter(Boolean).join('\n');
+  }
+
+  function openInvoice() {
+    renderInvoiceCard();
+    shareUI.toast.textContent = '';
+    shareUI.overlay.classList.add('visible');
+    shareUI.overlay.setAttribute('aria-hidden', 'false');
+    SFX.select();
+  }
+
+  function closeInvoice() {
+    shareUI.overlay.classList.remove('visible');
+    shareUI.overlay.setAttribute('aria-hidden', 'true');
+  }
+
+  document.getElementById('btn-share').addEventListener('click', openInvoice);
+  document.getElementById('btn-go-share').addEventListener('click', openInvoice);
+  document.getElementById('btn-share-close').addEventListener('click', closeInvoice);
+  shareUI.overlay.addEventListener('click', (e) => { if (e.target === shareUI.overlay) closeInvoice(); });
+
+  document.getElementById('btn-dl-png').addEventListener('click', () => {
+    renderInvoiceCard();
+    const a = document.createElement('a');
+    a.download = `token-burn-invoice-${invoiceId.toLowerCase()}.png`;
+    a.href = shareUI.canvas.toDataURL('image/png');
+    a.click();
+    showToast('Invoice PNG downloaded');
+  });
+
+  document.getElementById('btn-copy-img').addEventListener('click', async () => {
+    renderInvoiceCard();
+    try {
+      if (!navigator.clipboard || !window.ClipboardItem) throw new Error('unsupported');
+      const blob = await new Promise((res) => shareUI.canvas.toBlob(res, 'image/png'));
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      showToast('Invoice image copied to clipboard');
+    } catch {
+      showToast('Image copy unsupported here — use Download PNG');
+    }
+  });
+
+  document.getElementById('btn-copy-txt').addEventListener('click', async () => {
+    const txt = buildTextReceipt();
+    try {
+      await navigator.clipboard.writeText(txt);
+      showToast('Text receipt copied to clipboard');
+    } catch {
+      showToast('Copy failed — try Download PNG');
+    }
+  });
+
+  document.getElementById('btn-hint').addEventListener('click', triggerHint);
+  document.getElementById('btn-restart').addEventListener('click', startNewGame);
+  document.getElementById('btn-play-again').addEventListener('click', startNewGame);
+
+  const sfxOnBtn = document.getElementById('sfx-on');
+  const sfxOffBtn = document.getElementById('sfx-off');
+  function setSound(on) {
+    SFX.setEnabled(on);
+    sfxOnBtn.classList.toggle('active', on);
+    sfxOffBtn.classList.toggle('active', !on);
+  }
+  sfxOnBtn.addEventListener('click', () => setSound(true));
+  sfxOffBtn.addEventListener('click', () => setSound(false));
+
+  window.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === 'escape') {
+      if (shareUI.overlay.classList.contains('visible')) { closeInvoice(); return; }
+      selected = null;
+    } else if (shareUI.overlay.classList.contains('visible')) {
+      return;
+    } else if (k === 'h') triggerHint();
+    else if (k === 'r') startNewGame();
+    else if (k === 's') openInvoice();
+    else if (k === 'm') setSound(!SFX.isEnabled());
+  });
+
+  window.addEventListener('resize', resizeCanvas);
+
+  window.__TOKEN_BURN__ = {
+    getState: () => ({ state, score, level, levelProgress, maxCascade, specialsCreated, tierCounts, brandCleared, movesCount, validMoves: findValidMoves(grid).length }),
+    findValidMoves: () => findValidMoves(grid),
+    setChip: (r, c, color, special = '') => { grid[r][c] = makeChip(color, r, c, special); },
+    openInvoice,
+    buildTextReceipt,
+    attemptSwap,
+    triggerHint,
+    analyzeMatches,
+    expandSpecialDetonations
+  };
+
+  /* ======================== BOOTSTRAP ======================== */
+  resizeCanvas();
+  startNewGame();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+
+  let lastTs = performance.now();
+  function frame(ts) {
+    const dt = Math.min((ts - lastTs) / 1000, 0.05);
+    lastTs = ts;
+    update(dt);
+    render();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

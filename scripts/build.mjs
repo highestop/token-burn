@@ -1,0 +1,150 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import assert from 'node:assert';
+import zlib from 'node:zlib';
+
+const root = path.resolve(import.meta.dirname, '..');
+const srcPath = path.join(root, 'src', 'index.html');
+const outDir = path.join(root, 'site');
+const outPath = path.join(outDir, 'index.html');
+
+const src = fs.readFileSync(srcPath, 'utf8');
+
+function minifyCSS(css) {
+  return css
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\s*([{}:;,>+~])\s*/g, '$1')
+    .replace(/;}/g, '}')
+    .trim();
+}
+
+function minifyHTMLBody(html) {
+  return html
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/>\s+</g, '><')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function minifyJS(js) {
+  let out = '';
+  let i = 0;
+  const len = js.length;
+  while (i < len) {
+    const ch = js[i];
+    if (ch === '"' || ch === "'" || ch === '`') {
+      const q = ch;
+      out += ch;
+      i++;
+      while (i < len) {
+        const c = js[i];
+        out += c;
+        i++;
+        if (c === '\\' && i < len) {
+          out += js[i];
+          i++;
+          continue;
+        }
+        if (c === q) break;
+      }
+      continue;
+    }
+    if (ch === '/' && js[i + 1] === '/') {
+      while (i < len && js[i] !== '\n') i++;
+      continue;
+    }
+    if (ch === '/' && js[i + 1] === '*') {
+      i += 2;
+      while (i < len && !(js[i] === '*' && js[i + 1] === '/')) i++;
+      i += 2;
+      continue;
+    }
+    out += ch;
+    i++;
+  }
+  return out.split('\n').map((l) => l.trim()).filter(Boolean).join('\n');
+}
+
+const headLinks = (src.match(/<link\b[^>]*>/g) || []).join('');
+const css = src.match(/<style>([\s\S]*?)<\/style>/)[1];
+const body = src.match(/<body>([\s\S]*?)<script>/)[1];
+const js = src.match(/<script>([\s\S]*?)<\/script>/)[1];
+
+const minJS = minifyJS(js);
+new Function(minJS);
+
+const built = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Token Burn</title>${headLinks}<style>${minifyCSS(css)}</style></head><body>${minifyHTMLBody(body)}<script>${minJS}</script></body></html>`;
+
+fs.mkdirSync(outDir, { recursive: true });
+fs.writeFileSync(outPath, built, 'utf8');
+
+const rawBytes = Buffer.byteLength(built);
+const gzBytes = zlib.gzipSync(built).length;
+console.log(`Built site/index.html: ${(rawBytes / 1024).toFixed(1)} KB raw / ${(gzBytes / 1024).toFixed(1)} KB gzipped`);
+
+// Run core engine unit tests against the built script
+const engineSlice = minJS.slice(minJS.indexOf('const N = 8;'), minJS.indexOf('const SFX ='));
+const ctx = vm.createContext({ Math, Map, Set, Uint8Array, Array });
+vm.runInContext(
+  `${engineSlice}\nthis.exports = { analyzeMatches, expandSpecialDetonations, findValidMoves, cellKey };`,
+  ctx
+);
+const { analyzeMatches, expandSpecialDetonations, findValidMoves, cellKey } = ctx.exports;
+
+const board = (rows) =>
+  rows.map((r) =>
+    r.trim().split(/\s+/).map((t) => {
+      if (t === 'U') return { color: -1, special: 'ultra' };
+      const m = t.match(/^([PMX]?)(\d)$/);
+      return { color: Number(m[2]), special: { '': '', P: 'plus', M: 'pro', X: 'max' }[m[1]] };
+    })
+  );
+
+// 4-in-a-row -> PLUS
+let b = board([
+  '0 0 0 0 1 2 3 4', '1 2 3 4 5 6 0 1', '2 3 4 5 6 0 1 2', '3 4 5 6 0 1 2 3',
+  '4 5 6 0 1 2 3 4', '5 6 0 1 2 3 4 5', '6 0 1 2 3 4 5 6', '0 1 2 3 4 5 6 0'
+]);
+assert.strictEqual(analyzeMatches(b, [[0, 2]])[0].spawnSpecial, 'plus');
+
+// L/T match -> PRO
+b = board([
+  '0 0 0 1 2 3 4 5', '0 2 3 4 5 6 0 1', '0 3 4 5 6 0 1 2', '3 4 5 6 0 1 2 3',
+  '4 5 6 0 1 2 3 4', '5 6 0 1 2 3 4 5', '6 0 1 2 3 4 5 6', '1 2 3 4 5 6 0 1'
+]);
+assert.strictEqual(analyzeMatches(b, [[0, 0]])[0].spawnSpecial, 'pro');
+
+// 5-in-a-row -> ULTRA
+b = board([
+  '1 1 1 1 1 2 3 4', '2 3 4 5 6 0 1 2', '3 4 5 6 0 1 2 3', '4 5 6 0 1 2 3 4',
+  '5 6 0 1 2 3 4 5', '6 0 1 2 3 4 5 6', '0 1 2 3 4 5 6 0', '1 2 3 4 5 6 0 1'
+]);
+assert.strictEqual(analyzeMatches(b, [[0, 4]])[0].spawnSpecial, 'ultra');
+
+// 6-in-a-row -> MAX
+b = board([
+  '2 2 2 2 2 2 3 4', '1 3 4 5 6 0 1 2', '3 4 5 6 0 1 2 3', '4 5 6 0 1 2 3 4',
+  '5 6 0 1 2 3 4 5', '6 0 1 2 3 4 5 6', '0 1 2 3 4 5 6 0', '1 2 3 4 5 6 0 1'
+]);
+assert.strictEqual(analyzeMatches(b, [])[0].spawnSpecial, 'max');
+
+// MAX detonation clears 3 rows + 3 cols (39 cells)
+b = board([
+  '0 1 2 3 4 5 6 0', '1 2 3 4 5 6 0 1', '2 3 4 5 6 0 1 2', '3 4 5 X2 6 0 1 3',
+  '4 5 6 0 1 2 3 4', '5 6 0 1 2 3 4 5', '6 0 1 2 3 4 5 6', '0 1 2 3 4 5 6 0'
+]);
+assert.strictEqual(expandSpecialDetonations(b, new Set([cellKey(3, 3)])).cleared.size, 39);
+
+// Deadlock detection + ULTRA recovery
+b = board([
+  '0 1 2 3 4 5 6 0', '2 3 4 5 6 0 1 2', '4 5 6 0 1 2 3 4', '6 0 1 2 3 4 5 6',
+  '1 2 3 4 5 6 0 1', '3 4 5 6 0 1 2 3', '5 6 0 1 2 3 4 5', '0 1 2 3 4 5 6 0'
+]);
+assert.strictEqual(findValidMoves(b).length, 0);
+b[4][4] = { color: -1, special: 'ultra' };
+assert.ok(findValidMoves(b).length >= 4);
+
+console.log('Core engine tests passed.');
